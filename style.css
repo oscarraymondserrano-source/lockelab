@@ -1,4 +1,4 @@
-/* Locke Lab: mismo estilo que el Locke Navideño (noche azul, letras pixeladas, luces y nieve) */
+/* Locke Lab: noche azul, letras pixeladas, podio y caja PC */
 :root{color-scheme:dark;--bg:#0a1022;--band:#111a35;--card:#18223f;--line:#2a3863;--ink:#eef3ff;--soft:#a9b6d8;--ice:#5fd0ff;--red:#e8392b;--gold:#ffcb05;--pine:#1f8a55;--field:#0e1630;--acc:var(--red)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -40,24 +40,11 @@ textarea{min-height:120px;resize:vertical}
 .card+.card{margin-top:20px}
 .draws>.card+.card,.feat>.card+.card,.cols>.card+.card{margin-top:0}
 
-/* nieve y luces */
-#snow{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
-#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
-@keyframes fall{to{transform:translate(var(--dx),105vh)}}
-.lights{display:flex;justify-content:space-between;height:22px;padding:0 6px;background:linear-gradient(#000 0 3px,transparent 3px);overflow:hidden}
-.lights b{width:10px;height:14px;margin-top:4px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:tw 1.6s ease-in-out infinite alternate}
-.lights b:nth-child(4n+1){background:var(--red);box-shadow:0 0 10px var(--red)}
-.lights b:nth-child(4n+2){background:var(--gold);box-shadow:0 0 10px var(--gold);animation-delay:.4s}
-.lights b:nth-child(4n+3){background:var(--ice);box-shadow:0 0 10px var(--ice);animation-delay:.8s}
-.lights b:nth-child(4n){background:#4ee08f;box-shadow:0 0 10px #4ee08f;animation-delay:1.2s}
-@keyframes tw{from{opacity:1}to{opacity:.35}}
-
 /* barra superior */
-header.top{background:#000;position:sticky;top:0;z-index:5}
+header.top{background:#000;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--red)}
 .top-in{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-family:"Pixelify Sans",Rubik,sans-serif;font-size:22px;font-weight:700;color:var(--ink);text-decoration:none}
 .brand-ico{position:relative;display:inline-flex}
-.brand-hat{position:absolute;top:-10px;left:14px;transform:rotate(14deg)}
 .who{display:flex;align-items:center;gap:10px;font-size:15px}
 .who .btn{min-height:40px}
 .avatar{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none}
@@ -65,7 +52,7 @@ header.top{background:#000;position:sticky;top:0;z-index:5}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 
 /* cabecera grande con bolas colgando, podio y nieve */
-.hero{background:radial-gradient(ellipse at 80% 0%,#1d3d7a 0%,transparent 60%),linear-gradient(#0a1022,#111a35);position:relative;overflow:hidden}
+.hero{background:radial-gradient(ellipse at 80% 0%,#1d3d7a 0%,transparent 60%),linear-gradient(#0a1022,#111a35);position:relative;overflow:hidden;border-bottom:4px solid var(--line)}
 .hero-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end;position:relative;z-index:1}
 .hero-txt{padding:60px 0 50px}
 .lhero .hero-txt{padding:44px 0 46px}
@@ -73,22 +60,16 @@ header.top{background:#000;position:sticky;top:0;z-index:5}
 .hero p.lead{color:var(--soft);font-size:17px;max-width:56ch;margin:14px 0 20px}
 .status{font-size:14px;color:var(--soft);margin-top:12px}
 .logo-big{position:relative;width:84px;margin-bottom:14px}
-.hat-big{position:absolute;top:-24px;left:34px;transform:rotate(14deg)}
 .lk-emoji{font-size:44px;line-height:1;margin-bottom:10px}
 .who-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.hang{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;animation:sway 4s ease-in-out infinite alternate;transform-origin:top center;z-index:1}
-.hang span{width:2px;background:#c9d3ee}
-@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-.snowbank{position:absolute;left:0;right:0;bottom:0;height:26px;background:#eef3ff;border-radius:50% 50% 0 0/100% 100% 0 0;z-index:2}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;position:relative;z-index:1}
 .step{flex:1;max-width:150px;text-align:center;position:relative}
 .step .ball{width:64px;height:64px;margin:0 auto 6px;display:block}
-.step .hat{position:absolute;width:62px;height:48px;left:50%;top:-30px;transform:translateX(-30%) rotate(12deg)}
 .step .blk{border-radius:12px 12px 0 0;padding:12px 6px 30px;color:#111}
 .step .blk b{display:block;font-size:30px}
 .step .nm{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .step .pt{color:var(--soft);font-size:14px}
-@media (max-width:820px){.hero-in{grid-template-columns:1fr}.hero-txt{padding:40px 0 10px}.hang:nth-child(n+3){display:none}}
+@media (max-width:820px){.hero-in{grid-template-columns:1fr}.hero-txt{padding:40px 0 10px}}
 
 section.band{padding:40px 0}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
@@ -196,8 +177,8 @@ details summary{cursor:pointer;color:var(--ice)}
 .builder fieldset{border:0;padding:0;margin:0 0 22px}
 .builder legend{font-family:"Pixelify Sans",Rubik,sans-serif;font-size:22px;margin-bottom:8px}
 .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-.mods label,.tpl button{display:flex;gap:10px;align-items:flex-start;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink);text-align:left}
-.mods label:has(input:checked),.tpl button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.mods label,.tpl button,.mods .pack{display:flex;gap:10px;align-items:flex-start;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink);text-align:left}
+.mods label:has(input:checked),.tpl button[aria-pressed=true],.mods .pack[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .mods input{width:20px;height:20px;accent-color:var(--red);flex:none;margin:2px 0 0}
 .mods small{display:block;color:var(--soft);font-size:13px}
 .tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
@@ -211,4 +192,7 @@ details summary{cursor:pointer;color:var(--ice)}
 
 .empty{text-align:center;padding:40px 20px}
 .footer{color:var(--soft);font-size:13px;padding:30px 20px;text-align:center;border-top:1px solid var(--line)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mods .pack{font:inherit;text-align:left;align-items:flex-start}
+.mods .pack>span:first-child{width:28px;flex:none;text-align:center}
+.pk-st{color:var(--gold)!important;font-weight:600}

@@ -13,7 +13,7 @@ const idOf = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u030
 
 /* ---------- catálogo ---------- */
 const COLORS = ['#4B3FF2', '#E0475B', '#2FA36B', '#F08A24', '#1E9BD7', '#A23CC9', '#D4A20F', '#1B1F3B'];
-const EMOJIS = ['🔥', '💧', '🌿', '⚡', '🐉', '👻', '❄️', '⭐', '🏔️', '🌙', '🎄', '💀'];
+const EMOJIS = ['🔥', '💧', '🌿', '⚡', '🐉', '👻', '❄️', '⭐', '🏔️', '🌙', '💀'];
 const GAMES = ['Rojo / Azul / Amarillo', 'Oro / Plata / Cristal', 'Rubí / Zafiro / Esmeralda', 'Rojo Fuego / Verde Hoja', 'Diamante / Perla / Platino',
   'HeartGold / SoulSilver', 'Negro / Blanco', 'Negro 2 / Blanco 2', 'X / Y', 'Rubí Omega / Zafiro Alfa', 'Sol / Luna', 'Ultrasol / Ultraluna',
   "Let's Go Pikachu / Eevee", 'Espada / Escudo', 'Diamante Brillante / Perla Reluciente', 'Leyendas Pokémon: Arceus', 'Escarlata / Púrpura', 'Leyendas Pokémon: Z-A',
@@ -33,7 +33,7 @@ const MODULES = [
 const GYM_RES = [['clean', 'Sin bajas'], ['low', '1–2 bajas'], ['high', '3 o más bajas'], ['wipe', 'Wipe']];
 const BASE_RULES = ['Solo puedes capturar el primer Pokémon que aparezca en cada ruta o zona.', 'Si un Pokémon se debilita, está muerto: va al cementerio y no se vuelve a usar.', 'Todos los Pokémon llevan mote.'];
 const TEMPLATES = {
-  amigos: {name: 'Locke por puntos', desc: 'Como el Locke Navideño: gimnasios y combates suman puntos, ruleta, Pokémon aleatorios y ruleta de cambio.', modules: ['board', 'combats', 'boxes', 'trades', 'roulette', 'randomgen', 'swapwheel', 'rules', 'history', 'types'],
+  amigos: {name: 'Locke por puntos', desc: 'Para un grupo: gimnasios y combates suman puntos, con ruleta, Pokémon aleatorios y ruleta de cambio.', modules: ['board', 'combats', 'boxes', 'trades', 'roulette', 'randomgen', 'swapwheel', 'rules', 'history', 'types'],
     rules: ["Combate contra otro participante: el ganador suma 1 punto. Perder no da ni quita puntos.", "Gimnasio superado sin bajas: +0,75 puntos.", "Gimnasio superado con 1 o 2 bajas: +0,5 puntos.", "Gimnasio superado con 3 o más bajas: +0,25 puntos.", "Wipe (te debilitan todo el equipo) en un gimnasio: −0,5 puntos.", "Solo puedes capturar el primer Pokémon que aparezca en cada ruta, cueva o zona.", "Si un Pokémon se debilita, está muerto: va al cementerio y no se vuelve a usar.", "Todos los Pokémon llevan mote.", "Tras completar cada gimnasio se sortean combates al azar entre los jugadores (pestaña Combates).", "El generador de Pokémon aleatorio (pestaña Ruleta: todos menos legendarios, singulares y ultraentes) solo se desbloquea cuando la ruleta te da Pokémon Random: un uso por cada vez que te toque.", "El generador legendario solo se desbloquea cuando la ruleta te da LEGENDARIO: saca un legendario, singular o ultraente al azar.", "Antes de empezar el juego, cada uno hace una tirada inicial de la ruleta.", "Cada uno sube sus Pokémon a su caja (pestaña Cajas). Los intercambios y pases se hacen desde la pestaña Intercambios.", "Ruleta de cambio: en la ruleta salen los Pokémon de la caja del que da, y el que salga pasa al que recibe.", "Cada uno registra sus gimnasios, combates y muertes en esta web el mismo día."],
     rewards: ["🍀 Inmunidad", "🎲 Pokémon Random", "🎰 Segundo giro", "🌿 Captura extra", "👥 Pareja obligatoria", "🎲 Pokémon Random", "✨ Cambio de habilidad", "🎰 Segundo giro", "🍃 Menta", "💖 Revivir un caído", "🌿 Captura extra", "🔄 Cambio obligatorio", "🎲 Pokémon Random", "😐 NADA", "🎰 Segundo giro", "🌿 Captura extra", "💖 Revivir un caído", "🍀 Inmunidad", "🎲 Pokémon Random", "👥 Pareja obligatoria", "🌿 Captura extra", "🎰 Segundo giro", "✨ Cambio de habilidad", "🔄 Cambio obligatorio", "🎲 Pokémon Random", "💖 Revivir un caído", "🌿 Captura extra", "🎰 Segundo giro", "⭐ LEGENDARIO", "🎲 Pokémon Random", "🍀 Inmunidad", "🌿 Captura extra", "🎰 Segundo giro", "👥 Pareja obligatoria", "🎲 Pokémon Random", "💖 Revivir un caído", "✨ Cambio de habilidad", "🌿 Captura extra", "🎰 Segundo giro", "🔄 Cambio obligatorio", "🎲 Pokémon Random", "😐 NADA", "🍀 Inmunidad", "🌿 Captura extra", "🎰 Segundo giro", "🍃 Menta", "💖 Revivir un caído", "🎲 Pokémon Random", "👥 Pareja obligatoria", "🌿 Captura extra", "✨ Cambio de habilidad", "🎰 Segundo giro", "🔄 Cambio obligatorio", "🎲 Pokémon Random", "💖 Revivir un caído", "🌿 Captura extra", "🎰 Segundo giro", "🍀 Inmunidad", "🎲 Pokémon Random", "👥 Pareja obligatoria", "🌿 Captura extra", "🎰 Segundo giro", "✨ Cambio de habilidad", "💖 Revivir un caído", "🎲 Pokémon Random", "🌿 Captura extra", "🔄 Cambio obligatorio", "🎰 Segundo giro", "😐 NADA", "🍃 Menta", "🎲 Pokémon Random", "🍀 Inmunidad", "🌿 Captura extra", "🎰 Segundo giro", "💖 Revivir un caído", "🎲 Pokémon Random", "✨ Cambio de habilidad", "👥 Pareja obligatoria", "🌿 Captura extra", "🎰 Segundo giro", "🔄 Cambio obligatorio", "🎲 Pokémon Random", "💖 Revivir un caído", "🌿 Captura extra", "🍃 Menta"]},
   clasico: {name: 'Nuzlocke clásico', desc: 'Las reglas de siempre, con caja, cementerio e historial.', modules: ['board', 'boxes', 'rules', 'history', 'types'],
@@ -105,22 +105,21 @@ addEventListener('hashchange', route);
 
 /* ---------- portada ---------- */
 const PB = (c, px) => `<svg width="${px}" height="${px}" style="color:${c}" aria-hidden="true"><use href="#pb"/></svg>`;
-const HANGS = `<div class="hang" style="left:30%"><span style="height:40px"></span>${PB('var(--red)', 38)}</div><div class="hang" style="left:18%;animation-delay:-1.5s"><span style="height:14px"></span>${PB('var(--pine)', 30)}</div><div class="hang" style="left:46%;animation-delay:-3s"><span style="height:26px"></span>${PB('var(--gold)', 34)}</div><div class="hang" style="left:92%;animation-delay:-2.2s"><span style="height:20px"></span>${PB('var(--ice)', 28)}</div>`;
 function podium(list) { const n = Math.min(4, list.length); if (!n) return ''; const ord = n === 1 ? [0] : [1, 0, 2, 3].slice(0, n);
   const H = [190, 140, 105, 70], COL = ['#ffcb05', '#c0c8dc', '#d38b4a', '#5a6890'];
-  return `<div class="podium">${ord.map(k => { const p = list[k]; return `<div class="step">${k === 0 ? '<svg class="hat" aria-hidden="true"><use href="#hat"/></svg>' : ''}<svg class="ball" style="color:${esc(safeColor(p.color))}" aria-hidden="true"><use href="#pb"/></svg><div class="nm">${esc(p.name)}</div><div class="pt">${fmt(p.pts || 0)} pts</div><div class="blk" style="height:${H[k]}px;background:${COL[k]}"><b>${k + 1}</b></div></div>`; }).join('')}</div>`; }
+  return `<div class="podium">${ord.map(k => { const p = list[k]; return `<div class="step"><svg class="ball" style="color:${esc(safeColor(p.color))}" aria-hidden="true"><use href="#pb"/></svg><div class="nm">${esc(p.name)}</div><div class="pt">${fmt(p.pts || 0)} pts</div><div class="blk" style="height:${H[k]}px;background:${COL[k]}"><b>${k + 1}</b></div></div>`; }).join('')}</div>`; }
 function renderLanding(invite) {
-  app.innerHTML = `<section class="hero">${HANGS}
+  app.innerHTML = `<section class="hero">
     <div class="wrap hero-in">
       <div class="hero-txt">
-        <div class="logo-big" aria-hidden="true">${PB('var(--red)', 84)}<svg class="hat-big" width="58" height="46"><use href="#hat"/></svg></div>
+        <div class="logo-big" aria-hidden="true">${PB('var(--red)', 84)}</div>
         <h1>Locke Lab</h1>
-        <p class="lead">${invite ? 'Te han invitado a un Locke. Entra con tu cuenta de Google para unirte.' : 'Crea un Locke de cualquier juego de Pokémon, invita a tu grupo con un código y llevad juntos los puntos, las cajas, los combates y el cementerio. ¿Quién se lleva el turrón?'}</p>
+        <p class="lead">${invite ? 'Te han invitado a un Locke. Entra con tu cuenta de Google para unirte.' : 'Crea un Locke de cualquier juego de Pokémon, invita a tu grupo con un código y llevad juntos los puntos, las cajas, los combates y el cementerio.'}</p>
         <button class="btn pri" data-act="login">Entrar con Google</button>
         <p class="status">Solo guardamos tu nombre visible; tu correo no se muestra a nadie.</p>
       </div>
       <div aria-hidden="true">${podium([{name: 'Marcos', pts: 5.5, color: '#4B3FF2'}, {name: 'Lucía', pts: 6.75, color: '#E0475B'}, {name: 'Aitana', pts: 4, color: '#F08A24'}, {name: 'Pau', pts: 2.25, color: '#1E9BD7'}].sort((a, b) => b.pts - a.pts))}</div>
-    </div><div class="snowbank"></div></section>
+    </div></section>
   <section class="band"><div class="wrap feat">
     <div class="card"><h3>Tú decides qué lleva</h3><p class="note">Activa o quita clasificación, combates, ruleta, intercambios o normas cuando quieras desde los ajustes del Locke.</p></div>
     <div class="card"><h3>Puntos a tu manera</h3><p class="note">Elige cuánto vale cada gimnasio según las bajas y cuánto da ganar un combate entre vosotros.</p></div>
@@ -166,6 +165,56 @@ async function renderJoin(code) {
     } catch (e) { $('jGo').disabled = false; say('jMsg', 'No se ha podido unir (puede que el Locke esté lleno o el código haya cambiado).'); } }; }
 function swatchPick(id) { $(id).addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; $(id).querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); }); }
 
+/* ---------- packs de reglas ---------- */
+const PACKS = [
+  {id: 'nuzlocke', e: '💀', name: 'Nuzlocke clásico', desc: 'Las dos reglas de siempre, más los motes.', rules: [
+    'Solo puedes capturar el primer Pokémon que aparezca en cada ruta, cueva o zona.', 'Si un Pokémon se debilita, está muerto: va al cementerio y no se vuelve a usar.', 'Todos los Pokémon llevan mote.',
+    'Cláusula de repetidos: si el primer Pokémon de una zona es una especie (o evolución) que ya tienes, puedes buscar otro.', 'Cláusula de variocolor: un Pokémon variocolor se puede capturar siempre, aunque no sea el primero.']},
+  {id: 'hard', e: '🔥', name: 'Hardlocke', desc: 'Nuzlocke sin red: ni objetos en combate ni margen de error.', rules: [
+    'Prohibido usar objetos de curación en combate (pociones, revivir, bayas que uses tú). Fuera de combate sí.', 'Combates en modo Fijo: no cambias de Pokémon cuando el rival debilita al tuyo.',
+    'Límite de nivel: ningún Pokémon del equipo puede pasar el nivel del Pokémon más alto del próximo líder.', 'Prohibido comprar objetos de curación: solo los que encuentres.', 'Si pierdes un combate de gimnasio, la partida termina (game over).']},
+  {id: 'random', e: '🎲', name: 'Randomlocke', desc: 'Para juegos aleatorizados: nadie sabe qué va a salir.', rules: [
+    'El juego se juega aleatorizado (Pokémon salvajes, de entrenadores y, si se quiere, habilidades y movimientos).', 'Se aplican las reglas Nuzlocke: primer Pokémon de cada zona y los debilitados mueren.',
+    'Si el primer Pokémon de una zona es legendario, puedes elegir capturarlo o pasar al siguiente encuentro.', 'El inicial se elige al azar: el primero de los tres que te ofrezca el juego aleatorizado.', 'Prohibido mirar los datos de aleatorización (registro del randomizer) durante la partida.']},
+  {id: 'pro', e: '🏆', name: 'Prolocke', desc: 'Locke competitivo: niveles, objetos y combates como en un torneo.', rules: [
+    'Límite de nivel estricto en cada gimnasio: el nivel del as del líder. Si lo pasas, no puedes usar ese Pokémon contra él.', 'Prohibido usar objetos en combate y prohibido el Exp. Compartido.',
+    'Combates en modo Fijo y sin cambiar de equipo en la Calle Victoria ni en la Liga.', 'Cláusula de sueño: no puedes dormir a más de un Pokémon del rival a la vez.', 'Prohibido repetir especie en el equipo.',
+    'Los combates entre jugadores se juegan con los equipos exportados a Showdown, a nivel 50, sin legendarios.']},
+  {id: 'wed', e: '💍', name: 'Wedlocke', desc: 'Cada Pokémon tiene pareja, y luchan juntos.', rules: [
+    'Los Pokémon se emparejan en parejas macho y hembra en cuanto se capturan.', 'En cada combate solo pueden luchar las dos mitades de una misma pareja.', 'Si uno de la pareja muere, el otro queda viudo y solo puede luchar con una nueva pareja.']},
+  {id: 'mono', e: '🎨', name: 'Monolocke', desc: 'Todo el equipo de un solo tipo.', rules: [
+    'Antes de empezar, cada jugador elige (o sortea en la ruleta) un tipo.', 'Solo puedes usar en combate Pokémon que tengan ese tipo (aunque sea el segundo tipo).', 'Las capturas de otros tipos van a la caja y solo sirven para intercambiar con los demás.']},
+  {id: 'soul', e: '🔗', name: 'Soul Link', desc: 'Para parejas de jugadores: vuestros Pokémon están unidos.', rules: [
+    'Los jugadores van en parejas. Lo que capture cada uno en una zona queda unido al Pokémon que capture el otro en la misma zona.', 'Si un Pokémon muere, su pareja del otro jugador también muere.',
+    'Los dos Pokémon unidos tienen que estar a la vez en el equipo o a la vez en la caja.', 'No se puede repetir tipo principal entre los Pokémon de un mismo equipo.']},
+  {id: 'wonder', e: '🌀', name: 'Wonderlocke', desc: 'Lo que capturas, lo cambias a ciegas.', rules: [
+    'Cada Pokémon que captures se cambia en el Intercambio Prodigioso (o con otro jugador, al azar con la ruleta de cambio) antes de usarlo.', 'Te quedas lo que recibas, sea lo que sea.', 'Si recibes un Pokémon de nivel muy superior al límite del próximo gimnasio, no lo puedes usar hasta pasar ese gimnasio.'],
+    modules: ['swapwheel']},
+  {id: 'egg', e: '🥚', name: 'Egglocke', desc: 'Cada captura se cambia por un huevo misterioso.', rules: [
+    'Cada jugador prepara huevos para los demás antes de empezar.', 'Cada vez que capturas un Pokémon, lo cambias por un huevo de otro jugador (al azar).', 'El Pokémon que salga del huevo sustituye a la captura.']},
+  {id: 'genlocke', e: '🧬', name: 'Genlocke', desc: 'Una cadena de juegos: los supervivientes pasan al siguiente.', rules: [
+    'Se juegan varios juegos seguidos, uno de cada generación.', 'Al terminar un juego, los Pokémon vivos del equipo final pasan al siguiente juego (con PKHeX o Pokémon Bank).', 'Los que pasan empiezan a nivel 5 como "veteranos" y solo se pueden usar a partir del segundo gimnasio.']},
+  {id: 'roulette', e: '🎰', name: 'Ruletalocke', desc: 'La ruleta manda: premios y castigos tras cada gimnasio.', rules: [
+    'Tras cada gimnasio, cada jugador gira la ruleta y cumple lo que salga.', 'Los castigos se cumplen hasta el siguiente gimnasio.', 'Si la ruleta te da otro giro, giras otra vez y te quedas con los dos resultados.'],
+    modules: ['roulette', 'randomgen'], rewards: ['😈 Sin objetos hasta el próximo gimnasio', '🙈 Juega el próximo combate sin mirar debilidades', '⛔ Tu mejor Pokémon descansa un gimnasio', '🔄 Cambia un Pokémon con otro jugador', '🎁 Elige un castigo para otro', '🍬 Caramelo raro gratis']},
+  {id: 'nocenter', e: '🏥', name: 'Sin Centros Pokémon', desc: 'Inventado: curarse cuesta caro.', rules: [
+    'Prohibido usar los Centros Pokémon. Solo te curas con objetos o con las camas que te ofrezca el juego.', 'Se permite curarse en el Centro una sola vez justo antes de la Liga.']},
+  {id: 'chaos', e: '🌪️', name: 'Caoslocke', desc: 'Inventado: el grupo decide tu desgracia.', rules: [
+    'Al empezar cada ruta, otro jugador elige qué Pokémon de tu equipo no puedes usar en ella.', 'El último de la clasificación tras cada gimnasio elige una norma extra para el primero hasta el siguiente gimnasio.', 'Cada vez que pierdes un combate entre jugadores, el ganador elige un Pokémon de tu caja y pasa al cementerio.']}
+];
+function packsHTML() { return `<fieldset><legend>Packs de reglas</legend><p class="note" style="margin:0 0 10px">Pulsa un pack para añadir sus normas a las de abajo (las que ya tengas no se repiten). Luego puedes quitar o cambiar las que quieras.</p>
+  <div class="mods" id="bPacks">${PACKS.map(p => `<button type="button" class="pack" data-pack="${p.id}"><span style="font-size:22px">${p.e}</span><span><b>${p.name}</b><small>${p.desc}</small><small class="pk-st"></small></span></button>`).join('')}</div></fieldset>`; }
+function wirePacks(sync) { const st = () => { const have = new Set(lines($('bRules').value, 500, 300)); document.querySelectorAll('#bPacks [data-pack]').forEach(b => { const p = PACKS.find(x => x.id === b.dataset.pack), on = p.rules.every(r => have.has(r)); b.setAttribute('aria-pressed', on); b.querySelector('.pk-st').textContent = on ? '✓ Añadido' : ''; }); };
+  $('bPacks').addEventListener('click', e => { const b = e.target.closest('[data-pack]'); if (!b) return; const p = PACKS.find(x => x.id === b.dataset.pack);
+    const cur = lines($('bRules').value, 500, 300), have = new Set(cur), on = p.rules.every(r => have.has(r));
+    if (on) $('bRules').value = cur.filter(r => !p.rules.includes(r)).join('\n');
+    else { $('bRules').value = [...cur, ...p.rules.filter(r => !have.has(r))].join('\n');
+      (p.modules || []).forEach(m => { const c = document.querySelector(`#bMods [data-mod=${m}]`); if (c) c.checked = true; });
+      if (p.rewards) { const rw = lines($('bRewards').value, 500, 60), h = new Set(rw); $('bRewards').value = [...rw, ...p.rewards.filter(r => !h.has(r))].join('\n'); }
+      if (p.id === 'random' && !/random|aleator/i.test($('bGame').value)) $('bGame').value = ($('bGame').value ? $('bGame').value + ' ' : '') + '(aleatorizado)'; }
+    sync(); st(); });
+  $('bRules').addEventListener('input', st); st(); }
+
 /* ---------- constructor (crear y ajustes) ---------- */
 function builderHTML(L, creating) {
   const mods = L.modules || {}; const sc = L.scoring || DEF_SCORING;
@@ -183,6 +232,7 @@ function builderHTML(L, creating) {
     <div class="grid2">${GYM_RES.map(([k, n]) => `<div><label class="f" for="bs_${k}">Gimnasio: ${n}</label><input id="bs_${k}" inputmode="decimal" value="${sc.gym?.[k] ?? DEF_SCORING.gym[k]}"></div>`).join('')}
     <div><label class="f" for="bs_pvp">Ganar un combate entre jugadores</label><input id="bs_pvp" inputmode="decimal" value="${sc.pvp ?? 1}"></div></div>
     <label class="f" for="bGyms">Gimnasios y combates importantes (uno por línea)</label><textarea id="bGyms" style="min-height:100px">${esc((L.gyms || gymList(8)).join('\n'))}</textarea></fieldset>
+  ${packsHTML()}
   <fieldset><legend>Normas</legend><label class="f" for="bRules">Una por línea</label><textarea id="bRules">${esc((L.rules || []).join('\n'))}</textarea></fieldset>
   <fieldset id="bRewSet"><legend>Ruleta</legend><label class="f" for="bRewards">Premios y castigos, uno por línea (empieza con un emoji si quieres)</label><textarea id="bRewards">${esc((L.rewards || []).join('\n'))}</textarea></fieldset>
   <div class="msg" id="bMsg"></div>
@@ -195,10 +245,10 @@ function readBuilder() { const pick = id => $(id).querySelector('[aria-pressed=t
   const gyms = lines($('bGyms').value, 30, 40);
   return {name: $('bName').value.trim().slice(0, 40), game: $('bGame').value.trim().slice(0, 60), emoji: pick('bEmoji') || EMOJIS[0], color: pick('bColor') || COLORS[0], public: $('bPublic').checked, modules,
     scoring: {pvp: num($('bs_pvp').value), gym: Object.fromEntries(GYM_RES.map(([k]) => [k, num($('bs_' + k).value)]))},
-    gyms: gyms.length ? gyms : gymList(8), rules: lines($('bRules').value, 60, 300), rewards: lines($('bRewards').value, 200, 60)}; }
+    gyms: gyms.length ? gyms : gymList(8), rules: lines($('bRules').value, 150, 300), rewards: lines($('bRewards').value, 200, 60)}; }
 function wireBuilder() { ['bEmoji', 'bColor'].forEach(swatchPick);
   const sync = () => { const m = id => document.querySelector(`#bMods [data-mod=${id}]`)?.checked; $('bScoreSet').classList.toggle('hidden', !m('board') && !m('combats')); $('bRewSet').classList.toggle('hidden', !m('roulette')); };
-  $('bMods').addEventListener('change', sync); sync(); return sync; }
+  $('bMods').addEventListener('change', sync); sync(); wirePacks(sync); return sync; }
 function renderCreate() {
   const t = TEMPLATES.amigos;
   app.innerHTML = `<section class="wrap view" style="max-width:860px"><h2>Crear un Locke</h2><p class="note" style="margin:6px 0 20px">Todo esto se puede cambiar después desde los ajustes del Locke.</p><div class="card">${builderHTML({modules: Object.fromEntries(t.modules.map(m => [m, true])), rules: t.rules, rewards: t.rewards, gyms: gymList(8), color: COLORS[0]}, true)}</div></section>`;
@@ -206,7 +256,7 @@ function renderCreate() {
   $('bTpl').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (!b) return; const T = TEMPLATES[b.dataset.tpl];
     $('bTpl').querySelectorAll('[data-tpl]').forEach(x => x.setAttribute('aria-pressed', x === b));
     document.querySelectorAll('#bMods [data-mod]').forEach(c => c.checked = T.modules.includes(c.dataset.mod));
-    $('bRules').value = T.rules.join('\n'); $('bRewards').value = T.rewards.join('\n'); sync(); });
+    $('bRules').value = T.rules.join('\n'); $('bRewards').value = T.rewards.join('\n'); sync(); $('bRules').dispatchEvent(new Event('input')); });
   $('bForm').addEventListener('submit', async e => { e.preventDefault(); const v = readBuilder(), msg = sayer('bMsg');
     if (!v.name) { msg.textContent = 'Ponle un nombre al Locke.'; msg.className = 'msg err'; $('bName').focus(); return; }
     $('bSave').disabled = true; msg.className = 'msg'; msg.textContent = 'Creando…';
@@ -243,12 +293,12 @@ function renderLocke(tab, fromData) {
   if (!tabs.some(t => t[0] === tab)) tab = '';
   document.documentElement.style.setProperty('--acc', safeColor(L.color));
   const st = standings();
-  app.innerHTML = `<section class="hero lhero">${HANGS}<div class="wrap hero-in">
+  app.innerHTML = `<section class="hero lhero"><div class="wrap hero-in">
       <div class="hero-txt"><div class="lk-emoji" aria-hidden="true">${esc(L.emoji || '⭐')}</div><h1>${L.modules?.board && st[0]?.pts > 0 ? esc(st[0].name) + ' lidera el Locke' : esc(L.name)}</h1>
         <p class="lead">${L.modules?.board && st[0]?.pts > 0 ? esc(L.name) + ' · ' : ''}${esc(L.game || 'Juego sin elegir')} · ${players().length} jugadores${isMember() ? '' : ' · estás mirando'}</p>
         ${isOwner() ? `<button class="btn sm gold" data-act="invite">Invitar</button>` : ''}
         ${L.modules?.board ? '' : `<div class="who-list">${players().map(p => `<span class="chip"><span class="dot" style="background:${esc(safeColor(p.color))}"></span>${esc(p.name)}</span>`).join('')}</div>`}</div>
-      ${L.modules?.board ? podium(st) : ''}</div><div class="snowbank"></div></section>
+      ${L.modules?.board ? podium(st) : ''}</div></section>
     <nav class="tabs" aria-label="Secciones del Locke"><div class="wrap">${tabs.map(([k, n]) => `<a href="#/l/${esc(L.id)}${k ? '/' + k : ''}" ${k === tab ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</div></nav>
     <section class="wrap"><div class="view" id="tab"></div></section>`;
   const T = $('tab');
@@ -587,8 +637,6 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-act]
   if (a.hasAttribute('data-close')) { a.closest('dialog')?.close(); return; }
   ({login, logout: () => auth.signOut().then(() => location.hash = '#/'), joinask: askJoin, invite})[a.dataset.act]?.(); });
 
-$('lights').innerHTML = '<b></b>'.repeat(40);
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('snow').innerHTML = Array.from({length: 45}, () => { const z = 2 + Math.random() * 4; return `<i style="left:${Math.random() * 100}%;width:${z}px;height:${z}px;--dx:${(Math.random() * 80 - 40).toFixed(0)}px;animation-duration:${(8 + Math.random() * 10).toFixed(1)}s;animation-delay:-${(Math.random() * 18).toFixed(1)}s"></i>`; }).join('');
 if (auth) auth.onAuthStateChanged(u => { S.user = u; S.ready = true; renderWho(); if (u) watchMine(); else { S.myUnsub?.(); S.myList = []; } stopLocke(); route(); });
 else route();
 window.LockeLab = {parseShowdown, findSpecies, loadDex, calc};
