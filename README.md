@@ -2,7 +2,7 @@
 
 A website where anyone can create a Pokémon Nuzlocke for any game, invite their friends with a code, and track it together. Each Locke has its own builder in **Ajustes**, where you turn sections on or off, set the points, gyms, rules and roulette.
 
-Sections you can turn on: Clasificación, Combates (draws after each gym, with a second round for 4 players), Cajas (with sprites, a graveyard and Showdown import), Intercambios, Ruleta, Normas, Historial (can't be deleted) and Tipos.
+Sections you can turn on: Clasificación, Combates (draws after each gym, with a second round for 4 players), Cajas (a 30-slot PC box with sprites, a graveyard, Showdown import and export, and `.sav` loading for Gen 5 games), Intercambios, Ruleta, Pokémon aleatorio (random and legendary generators unlocked by the roulette), Ruleta de cambio, Normas, Historial (can't be deleted) and Tipos.
 
 ## Setting it up (once)
 
@@ -21,6 +21,7 @@ The values in `firebase-config.js` aren't secret. What protects the data is the 
 - `index.html`, `style.css`, `app.js`: the website.
 - `dex.json`: the 1025 Pokémon with Spanish and English names, types and forms.
 - `sprites.png`: the sprite sheet (32 columns).
+- `sav5.js`, `sav5.json`: the Gen 5 save reader (Black/White, Black 2/White 2). It only reads the file.
 - `firestore.rules`: the database security rules.
 
 A non-profit fan project with no connection to Nintendo, Game Freak or The Pokémon Company.
