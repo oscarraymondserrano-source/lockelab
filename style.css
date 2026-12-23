@@ -64,7 +64,7 @@ header.top{background:#070a14;position:sticky;top:0;z-index:5;border-bottom:1px 
 .hero-txt{padding:56px 0 48px}
 .lhero .hero-txt{padding:40px 0 36px}
 .lhero .podium{padding-top:40px}
-.lk-emoji{font-size:36px;line-height:1;margin-bottom:12px}
+.lk-emoji{line-height:0;margin:0 0 8px -6px}
 .who-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 dl.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin:16px 0 20px}
 dl.meta div{display:flex;flex-direction:column}
@@ -119,7 +119,7 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--red)}
 .lockes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:24px}
 .lk{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:inset 4px 0 0 var(--c,var(--red))}
 .lk:hover{border-color:#3a4a78}
-.lk .e{font-size:26px}
+.lk .e{display:block;line-height:0;margin:-6px 0 0 -6px}
 .lk h3{margin:8px 0 2px;font-size:18px}
 
 /* tabla */
@@ -231,9 +231,13 @@ details summary{cursor:pointer;color:var(--ice)}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .swatches button{width:34px;height:34px;border-radius:50%;border:2px solid #000;cursor:pointer;padding:0}
 .swatches button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
-#bEmoji button{background:var(--field)!important;border-color:var(--line)}
+.icons{display:flex;flex-wrap:wrap;gap:6px}
+.icons button{width:52px;height:52px;border-radius:10px;border:1px solid var(--line);background:var(--field);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.icons button:hover{border-color:#3a4a78}
+.icons button[aria-pressed=true]{border-color:var(--gold);background:#16192a;box-shadow:inset 0 0 0 1px var(--gold)}
 
 .empty{text-align:center;padding:44px 20px}
 .empty h3{font-size:19px}
 .footer{color:var(--soft);font-size:13px;padding:28px 24px;max-width:1180px;margin:0 auto;border-top:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ico-h{display:flex;align-items:center;gap:8px}

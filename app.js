@@ -13,7 +13,10 @@ const idOf = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u030
 
 /* ---------- catálogo ---------- */
 const COLORS = ['#4B3FF2', '#E0475B', '#2FA36B', '#F08A24', '#1E9BD7', '#A23CC9', '#D4A20F', '#1B1F3B'];
-const EMOJIS = ['🔥', '💧', '🌿', '⚡', '🐉', '👻', '❄️', '⭐', '🏔️', '🌙', '💀'];
+/* icono de cada Locke: un Pokémon (número de la Pokédex) */
+const ICONS = [25, 1, 4, 7, 133, 94, 6, 149, 143, 129, 130, 197, 150, 151, 248, 282, 384, 448, 445, 495, 498, 501, 571, 643, 644, 658, 778, 887];
+const OLD_ICON = {'🔥': 4, '💧': 7, '🌿': 1, '⚡': 25, '🐉': 149, '👻': 94, '❄️': 144, '⭐': 133, '🏔️': 95, '🌙': 197, '💀': 105, '🎄': 25};
+const iconOf = l => { const n = l?.icon | 0; return n >= 1 && n <= 1025 ? n : OLD_ICON[l?.emoji] || 25; };
 const GAMES = ['Rojo / Azul / Amarillo', 'Oro / Plata / Cristal', 'Rubí / Zafiro / Esmeralda', 'Rojo Fuego / Verde Hoja', 'Diamante / Perla / Platino',
   'HeartGold / SoulSilver', 'Negro / Blanco', 'Negro 2 / Blanco 2', 'X / Y', 'Rubí Omega / Zafiro Alfa', 'Sol / Luna', 'Ultrasol / Ultraluna',
   "Let's Go Pikachu / Eevee", 'Espada / Escudo', 'Diamante Brillante / Perla Reluciente', 'Leyendas Pokémon: Arceus', 'Escarlata / Púrpura', 'Leyendas Pokémon: Z-A',
@@ -142,7 +145,7 @@ function renderHome() {
   const L = S.myList;
   app.innerHTML = `<section class="wrap view">
     <div class="row" style="justify-content:space-between"><h2>Tus Lockes</h2><div class="row"><button class="btn" data-act="joinask">Unirme con un código</button><a class="btn pri" href="#/nuevo">Crear un Locke</a></div></div>
-    ${L === null ? '<p class="note">Cargando…</p>' : L.length ? `<div class="lockes">${L.map(l => `<a class="lk" style="--c:${esc(safeColor(l.color))}" href="#/l/${esc(l.id)}"><span class="e">${esc(l.emoji || '⭐')}</span><h3>${esc(l.name)}</h3><div class="note">${esc(l.game || '')}</div><div class="note">${Object.keys(l.members || {}).length} jugadores${l.ownerId === me() ? ', lo creaste tú' : ''}</div></a>`).join('')}</div>`
+    ${L === null ? '<p class="note">Cargando…</p>' : L.length ? `<div class="lockes">${L.map(l => `<a class="lk" style="--c:${esc(safeColor(l.color))}" href="#/l/${esc(l.id)}"><span class="e" aria-hidden="true">${spr(iconOf(l), 64)}</span><h3>${esc(l.name)}</h3><div class="note">${esc(l.game || '')}</div><div class="note">${Object.keys(l.members || {}).length} jugadores${l.ownerId === me() ? ', lo creaste tú' : ''}</div></a>`).join('')}</div>`
       : `<div class="card empty" style="margin-top:20px"><h3>Aún no estás en ningún Locke</h3><p class="note">Crea uno para tu grupo o, si un amigo ya lo ha creado, pídele el código de invitación.</p><div class="row" style="justify-content:center;margin-top:12px"><a class="btn pri" href="#/nuevo">Crear un Locke</a><button class="btn" data-act="joinask">Tengo un código</button></div></div>`}
   </section>`; }
 const safeColor = c => /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#4B3FF2';
@@ -229,7 +232,8 @@ function builderHTML(L, creating) {
   <fieldset><legend>Lo básico</legend>
     <div class="grid2"><div><label class="f" for="bName">Nombre del Locke</label><input id="bName" maxlength="40" required value="${esc(L.name || '')}" placeholder="Locke de los martes"></div>
     <div><label class="f" for="bGame">Juego</label><input id="bGame" list="gameList" maxlength="60" value="${esc(L.game || '')}" placeholder="Elige de la lista o escribe cualquiera"><datalist id="gameList">${GAMES.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div></div>
-    <label class="f">Icono</label><div class="swatches" id="bEmoji">${EMOJIS.map(e => `<button type="button" data-c="${e}" aria-pressed="${(L.emoji || EMOJIS[0]) === e}" style="background:#fff;font-size:18px" aria-label="${e}">${e}</button>`).join('')}</div>
+    <label class="f" id="bIconL">Icono</label><div class="icons" id="bEmoji" role="group" aria-labelledby="bIconL">${(() => { const cur = iconOf(L), list = ICONS.includes(cur) ? ICONS : [cur, ...ICONS]; return list.map(n => `<button type="button" data-c="${n}" aria-pressed="${n === cur}" title="${esc(spName(n))}">${spr(n, 40)}</button>`).join(''); })()}</div>
+    <div class="row" style="margin-top:8px"><input id="bIconQ" placeholder="Otro Pokémon: escribe su nombre" style="max-width:280px" aria-label="Buscar otro Pokémon para el icono"><span class="note" id="bIconMsg"></span></div>
     <label class="f">Color</label><div class="swatches" id="bColor">${COLORS.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-pressed="${safeColor(L.color) === c}" aria-label="Color"></button>`).join('')}</div>
     <label class="check" style="margin-top:10px"><input type="checkbox" id="bPublic" ${L.public ? 'checked' : ''}> Cualquiera con el enlace puede verlo (sin poder tocar nada)</label>
   </fieldset>
@@ -249,10 +253,16 @@ const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isF
 function readBuilder() { const pick = id => $(id).querySelector('[aria-pressed=true]')?.dataset.c;
   const modules = {}; document.querySelectorAll('#bMods [data-mod]').forEach(c => modules[c.dataset.mod] = c.checked);
   const gyms = lines($('bGyms').value, 30, 40);
-  return {name: $('bName').value.trim().slice(0, 40), game: $('bGame').value.trim().slice(0, 60), emoji: pick('bEmoji') || EMOJIS[0], color: pick('bColor') || COLORS[0], public: $('bPublic').checked, modules,
+  return {name: $('bName').value.trim().slice(0, 40), game: $('bGame').value.trim().slice(0, 60), icon: +pick('bEmoji') || 25, color: pick('bColor') || COLORS[0], public: $('bPublic').checked, modules,
     scoring: {pvp: num($('bs_pvp').value), gym: Object.fromEntries(GYM_RES.map(([k]) => [k, num($('bs_' + k).value)]))},
     gyms: gyms.length ? gyms : gymList(8), rules: lines($('bRules').value, 150, 300), rewards: lines($('bRewards').value, 200, 60)}; }
 function wireBuilder() { ['bEmoji', 'bColor'].forEach(swatchPick);
+  loadDex().then(() => $('bEmoji')?.querySelectorAll('[data-c]').forEach(b => { b.title = spName(+b.dataset.c); b.firstElementChild?.setAttribute('aria-label', spName(+b.dataset.c)); }));
+  const q = $('bIconQ'); if (q) q.addEventListener('change', async () => { await loadDex(); const f = findSpecies(q.value.trim()); const m = $('bIconMsg');
+    if (!f) { m.textContent = q.value.trim() ? 'No encuentro ese Pokémon.' : ''; return; }
+    let b = $('bEmoji').querySelector(`[data-c="${f.num}"]`);
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.dataset.c = f.num; b.title = spName(f.num); b.innerHTML = spr(f.num, 40); $('bEmoji').prepend(b); }
+    b.click(); m.textContent = spName(f.num); q.value = ''; });
   const sync = () => { const m = id => document.querySelector(`#bMods [data-mod=${id}]`)?.checked; $('bScoreSet').classList.toggle('hidden', !m('board') && !m('combats')); $('bRewSet').classList.toggle('hidden', !m('roulette')); };
   $('bMods').addEventListener('change', sync); sync(); wirePacks(sync); return sync; }
 function renderCreate() {
@@ -300,7 +310,7 @@ function renderLocke(tab, fromData) {
   document.documentElement.style.setProperty('--acc', safeColor(L.color));
   const st = standings();
   app.innerHTML = `<section class="hero lhero"><div class="wrap hero-in">
-      <div class="hero-txt"><div class="lk-emoji" aria-hidden="true">${esc(L.emoji || '⭐')}</div><h1>${L.modules?.board && st[0]?.pts > 0 ? esc(st[0].name) + ' lidera el Locke' : esc(L.name)}</h1>
+      <div class="hero-txt"><div class="lk-emoji" aria-hidden="true">${spr(iconOf(L), 72)}</div><h1>${L.modules?.board && st[0]?.pts > 0 ? esc(st[0].name) + ' lidera el Locke' : esc(L.name)}</h1>
         <dl class="meta">${L.modules?.board && st[0]?.pts > 0 ? `<div><dt>Locke</dt><dd>${esc(L.name)}</dd></div>` : ''}<div><dt>Juego</dt><dd>${esc(L.game || 'Sin elegir')}</dd></div><div><dt>Jugadores</dt><dd>${players().length}</dd></div>${isMember() ? '' : '<div><dt>Modo</dt><dd>Solo mirar</dd></div>'}</dl>
         ${isOwner() ? `<button class="btn sm gold" data-act="invite">Invitar</button>` : ''}
         ${L.modules?.board ? '' : `<div class="who-list">${players().map(p => `<span class="chip"><span class="dot" style="background:${esc(safeColor(p.color))}"></span>${esc(p.name)}</span>`).join('')}</div>`}</div>
@@ -510,7 +520,7 @@ function vTrades(T) { const others = players().filter(p => p.id !== me());
       <div class="cols"><div style="display:flex;flex-direction:column;align-items:center"><div class="wheel"><canvas id="wheel2" aria-label="Ruleta de cambio"></canvas><div class="pointer"></div><div class="hub"><button id="spin2" ${isMember() ? '' : 'disabled'}>GIRAR</button></div></div><div id="res2" aria-live="polite" style="text-align:center"></div></div>
       <div class="card"><div class="grid2"><div><label class="f" for="cGiver">Da</label>${pSel('cGiver', players(), S.cGiver || players()[0].id)}</div><div><label class="f" for="cTarget">Recibe</label>${pSel('cTarget', players(), S.cTarget || players()[1].id)}</div></div>
         <label class="check" style="margin-top:8px"><input type="checkbox" id="cOnly" ${S.cOnly ? 'checked' : ''}> Solo los del equipo</label><div class="msg" id="cInfo"></div></div></div>` : ''}
-    <div class="card" style="margin-top:28px"><h3>Historial de intercambios</h3><ul class="log">${done.length ? done.map(t => `<li><span class="txt">${t.type === 'gift' ? `<b>${esc(pname(t.from))}</b> pasa ${esc(t.aL)} a <b>${esc(pname(t.to))}</b>` : t.type === 'wheel' ? `🎡 Ruleta de cambio: ${esc(t.aL)} pasa de <b>${esc(pname(t.from))}</b> a <b>${esc(pname(t.to))}</b>` : `<b>${esc(pname(t.from))}</b> y <b>${esc(pname(t.to))}</b> cambian ${esc(t.aL)} ⇄ ${esc(t.bL)}`}</span><time>${when(t.doneAt || t.at)}</time></li>`).join('') : '<li class="note">Aún no hay intercambios.</li>'}</ul></div>`;
+    <div class="card" style="margin-top:28px"><h3>Historial de intercambios</h3><ul class="log">${done.length ? done.map(t => `<li><span class="txt">${t.type === 'gift' ? `<b>${esc(pname(t.from))}</b> pasa ${esc(t.aL)} a <b>${esc(pname(t.to))}</b>` : t.type === 'wheel' ? `Ruleta de cambio: ${esc(t.aL)} pasa de <b>${esc(pname(t.from))}</b> a <b>${esc(pname(t.to))}</b>` : `<b>${esc(pname(t.from))}</b> y <b>${esc(pname(t.to))}</b> cambian ${esc(t.aL)} ⇄ ${esc(t.bL)}`}</span><time>${when(t.doneAt || t.at)}</time></li>`).join('') : '<li class="note">Aún no hay intercambios.</li>'}</ul></div>`;
   const fill = () => { const s = $('tTheirs'); if (s) s.innerHTML = alive($('tTo').value).map(m => `<option value="${esc(m._id)}">${esc(monLabel(m))}</option>`).join('') || '<option value="">(caja vacía)</option>'; };
   if ($('tTo')) { fill(); $('tTo').onchange = fill; }
   $('tGo')?.addEventListener('click', async () => { const a = S.D.mons.find(m => m._id === $('tMine').value), b = S.D.mons.find(m => m._id === $('tTheirs').value), msg = sayer('tMsg');
@@ -558,15 +568,15 @@ function paintWheel(cv, L, r = rot, nums) { const w = cv.clientWidth; if (!w) re
     if (sz >= 12 && nums[i] > 0) { const k = nums[i] - 1; c.imageSmoothingEnabled = false; c.drawImage(SHEET, (k % 32) * cell, Math.floor(k / 32) * cell, cell, cell, R - 14 - sz, -sz / 2, sz, sz); }
     c.restore(); } }
 SHEET.onload = () => { const a = $('wheel2'); if (a && !S.spinning2) a.dispatchEvent(new Event('repaint')); };
-const GENS = {gen: {test: x => /pok[eé]mon (random|aleatorio)/i.test(x || ''), title: '🎲 Pokémon aleatorio', lock: 'Bloqueado: se desbloquea cuando la ruleta te da 🎲 Pokémon Random.', btn: '🎲 Generar Pokémon'},
-  leg: {test: x => /legendario/i.test(x || ''), title: '🌈 Pokémon legendario', lock: 'Bloqueado: se desbloquea cuando la ruleta te da ⭐ LEGENDARIO.', btn: '🌈 Generar legendario'}};
+const GENS = {gen: {test: x => /pok[eé]mon (random|aleatorio)/i.test(x || ''), title: 'Pokémon aleatorio', ico: 137, lock: 'Bloqueado: se desbloquea cuando la ruleta te da 🎲 Pokémon Random.', btn: '🎲 Generar Pokémon'},
+  leg: {test: x => /legendario/i.test(x || ''), title: 'Pokémon legendario', ico: 493, lock: 'Bloqueado: se desbloquea cuando la ruleta te da ⭐ LEGENDARIO.', btn: '🌈 Generar legendario'}};
 // los Pokémon generados se guardan junto a las tiradas (colección spins) con «kind»
 const randoms = () => (S.D.spins || []).filter(x => x.kind);
 const tokens = k => (S.D.spins || []).filter(s => !s.kind && s.who === me() && GENS[k].test(s.reward)).length - randoms().filter(r => r.who === me() && r.kind === k).length;
 function vRoulette(T) { const L = S.L.rewards || [], last = (S.D.spins || []).filter(x => !x.kind).sort((a, b) => b.at - a.at).slice(0, 20), gens = S.L.modules?.randomgen;
   if (L.length < 2) { T.innerHTML = `<div class="card empty"><h3>La ruleta está vacía</h3><p class="note">${isOwner() ? 'Añade al menos 2 premios o castigos en Ajustes.' : 'Quien creó el Locke tiene que añadir premios en Ajustes.'}</p></div>`; return; }
   const genCard = k => { const G = GENS[k], n = isMember() ? tokens(k) : 0, R = randoms().filter(r => r.kind === k).sort((a, b) => b.at - a.at).slice(0, 8);
-    return `<div class="card"><h3>${G.title}</h3><p class="note">${n > 0 ? `¡Desbloqueado! Te quedan ${n} ${n === 1 ? 'uso' : 'usos'}.` : G.lock}</p><button class="btn ${k === 'leg' ? 'gold' : 'pri'}" data-gen="${k}" ${n > 0 ? '' : 'disabled'}>${G.btn}</button>
+    return `<div class="card"><h3 class="ico-h">${spr(G.ico, 40)}${G.title}</h3><p class="note">${n > 0 ? `¡Desbloqueado! Te quedan ${n} ${n === 1 ? 'uso' : 'usos'}.` : G.lock}</p><button class="btn ${k === 'leg' ? 'gold' : 'pri'}" data-gen="${k}" ${n > 0 ? '' : 'disabled'}>${G.btn}</button>
       <div id="gOut-${k}" aria-live="polite" style="margin-top:10px">${S.genOut?.[k] && Date.now() - S.genOut[k].at < 120000 ? genHTML(S.genOut[k].num) : ''}</div>
       ${R.length ? `<ul class="log" style="margin-top:8px">${R.map(r => `<li>${spr(r.num, 32)}<span class="txt"><b>${esc(pname(r.who))}</b>: ${esc(spName(r.num))}</span><time>${when(r.at)}</time></li>`).join('')}</ul>` : ''}</div>`; };
   loadDex().then(() => {
