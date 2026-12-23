@@ -24,6 +24,8 @@ The values in `firebase-config.js` aren't secret. What protects the data is the 
 - `sav5.js`, `sav5.json`: the Gen 5 save reader (Black/White, Black 2/White 2). It only reads the file.
 - `firestore.rules`: the database security rules.
 
+In the boxes, players of Black/White and Black 2/White 2 can **link their save file**: in Chrome or Edge on a computer they pick the `.sav` once and their box updates by itself every time they save in the emulator, while the tab is open. In other browsers they upload the file by hand. The file is only read, never changed.
+
 When creating a Locke or in its settings you can add **rule packs**: Nuzlocke clásico, Hardlocke, Randomlocke, Prolocke, Wedlocke, Monolocke, Soul Link, Wonderlocke, Egglocke, Genlocke, Ruletalocke, Sin Centros Pokémon and Caoslocke. Tap one to add its rules, tap again to remove them.
 
 A non-profit fan project with no connection to Nintendo, Game Freak or The Pokémon Company.

@@ -89,7 +89,7 @@ function toast(t) { const d = $('dlg'); d.innerHTML = `<p>${esc(t)}</p><div clas
 
 /* ---------- rutas ---------- */
 function parse() { const p = location.hash.replace(/^#\/?/, '').split('/'); return {p0: p[0] || '', p1: p[1] || '', p2: p[2] || ''}; }
-function stopLocke() { S.unsub.forEach(f => f()); S.unsub = []; S.lid = null; S.L = null; S.D = {}; S.boxOwner = null; }
+function stopLocke() { if (typeof linkStop === 'function') linkStop(); S.unsub.forEach(f => f()); S.unsub = []; S.lid = null; S.L = null; S.D = {}; S.boxOwner = null; }
 async function route() {
   if (!auth) { app.innerHTML = `<section class="wrap empty"><h2>Falta configurar Firebase</h2><p class="note">Rellena <code>firebase-config.js</code> con los datos de tu proyecto (mira el README).</p></section>`; return; }
   if (!S.ready) { app.innerHTML = '<p class="wrap note" style="padding:40px 20px">Cargando…</p>'; return; }
@@ -109,24 +109,30 @@ function podium(list) { const n = Math.min(4, list.length); if (!n) return ''; c
   const H = [190, 140, 105, 70], COL = ['#ffcb05', '#c0c8dc', '#d38b4a', '#5a6890'];
   return `<div class="podium">${ord.map(k => { const p = list[k]; return `<div class="step"><svg class="ball" style="color:${esc(safeColor(p.color))}" aria-hidden="true"><use href="#pb"/></svg><div class="nm">${esc(p.name)}</div><div class="pt">${fmt(p.pts || 0)} pts</div><div class="blk" style="height:${H[k]}px;background:${COL[k]}"><b>${k + 1}</b></div></div>`; }).join('')}</div>`; }
 function renderLanding(invite) {
-  app.innerHTML = `<section class="hero">
+  const demo = [[390, 'Chispas', 14, 1], [418, 'Burbuja', 17, 1], [396, 'Pío', 20, 1], [387, 'Tortu', 15, 0], [399, 'Bidoof', 11, 0], [403, 'Rayo', 0, 0], [427, 'Orejitas', 9, 0], [436, 'Bronce', 16, 0]];
+  app.innerHTML = `<section class="hero land">
     <div class="wrap hero-in">
       <div class="hero-txt">
-        <div class="logo-big" aria-hidden="true">${PB('var(--red)', 84)}</div>
-        <h1>Locke Lab</h1>
-        <p class="lead">${invite ? 'Te han invitado a un Locke. Entra con tu cuenta de Google para unirte.' : 'Crea un Locke de cualquier juego de Pokémon, invita a tu grupo con un código y llevad juntos los puntos, las cajas, los combates y el cementerio.'}</p>
-        <button class="btn pri" data-act="login">Entrar con Google</button>
-        <p class="status">Solo guardamos tu nombre visible; tu correo no se muestra a nadie.</p>
+        <h1>Un Nuzlocke, varios entrenadores, una sola clasificación.</h1>
+        <div class="dlgbox"><p>${invite ? 'Te han invitado a un Locke. Entra con tu cuenta de Google para unirte a la partida.' : 'Crea un Locke de cualquier juego, pasa el código a tu grupo y apuntad cada gimnasio, combate, captura y muerte.'}</p><span class="dlg-more" aria-hidden="true">▼</span></div>
+        <div class="row"><button class="btn pri" data-act="login">Entrar con Google</button><span class="note">Gratis. Solo se guarda tu nombre visible.</span></div>
       </div>
-      <div aria-hidden="true">${podium([{name: 'Marcos', pts: 5.5, color: '#4B3FF2'}, {name: 'Lucía', pts: 6.75, color: '#E0475B'}, {name: 'Aitana', pts: 4, color: '#F08A24'}, {name: 'Pau', pts: 2.25, color: '#1E9BD7'}].sort((a, b) => b.pts - a.pts))}</div>
+      <figure class="preview" aria-label="Ejemplo de una caja del PC">
+        <div class="pcbox"><div class="boxhead"><b>Caja de Lucía</b><span class="bh-n">8 / 30</span></div><div class="box">${demo.map(([n, k, lv, t], i) => `<div class="slot${lv ? '' : ' dead'}${t ? ' team' : ''}"><span class="no">${i + 1}</span>${t ? '<span class="flag eq">EQ</span>' : ''}${spr(n, 64)}<b>${k}</b></div>`).join('')}${Array.from({length: 4}, (_, i) => `<div class="slot empty"><span class="no">${i + 9}</span></div>`).join('')}</div></div>
+        <figcaption><span><b>Lucía</b> 6,75</span><span><b>Marcos</b> 5,5</span><span><b>Aitana</b> 4</span><span><b>Pau</b> 2,25</span></figcaption>
+      </figure>
     </div></section>
-  <section class="band"><div class="wrap feat">
-    <div class="card"><h3>Tú decides qué lleva</h3><p class="note">Activa o quita clasificación, combates, ruleta, intercambios o normas cuando quieras desde los ajustes del Locke.</p></div>
-    <div class="card"><h3>Puntos a tu manera</h3><p class="note">Elige cuánto vale cada gimnasio según las bajas y cuánto da ganar un combate entre vosotros.</p></div>
-    <div class="card"><h3>Cajas con sprites</h3><p class="note">Añade tus Pokémon a mano o pega tu equipo de Showdown. Los muertos van al cementerio y cuentan solos.</p></div>
-    <div class="card"><h3>Historial que no se borra</h3><p class="note">Cada gimnasio, combate, tirada de ruleta e intercambio queda apuntado para siempre.</p></div>
+  <section class="band"><div class="wrap">
+    <ol class="steps">
+      <li><h3>Crea el Locke</h3><p>Elige el juego, las normas y qué secciones quieres. Hay packs listos: Hardlocke, Randomlocke, Soul Link…</p></li>
+      <li><h3>Invita a tu grupo</h3><p>Les pasas un enlace o un código de seis letras. Entran con su cuenta de Google.</p></li>
+      <li><h3>Jugad y apuntad</h3><p>Gimnasios, combates entre vosotros, capturas y muertes. La clasificación se calcula sola.</p></li>
+    </ol>
   </div></section>
-  <section class="band" style="padding-top:0"><div class="wrap"><div class="pcbox" aria-hidden="true"><div class="boxhead"><b>Caja 1</b></div><div class="box">${[[390, 'Chispas'], [418, 'Burbuja'], [396, 'Pío'], [387, 'Tortu'], [399, 'Bidoof'], [403, 'Rayo']].map(([n, k], i) => `<div class="slot${i === 5 ? ' dead' : ''}">${spr(n, 64)}<b>${k}</b><small>${i === 5 ? '✝ Ruta 204' : 'Nv. ' + (14 + i * 3)}</small></div>`).join('')}</div></div></div></section>`; }
+  <section class="band alt"><div class="wrap two">
+    <div><h2>Lo que puede llevar tu Locke</h2><p class="note" style="max-width:46ch;margin-top:10px">Cada Locke activa solo lo que usa. Se puede cambiar en cualquier momento desde sus ajustes.</p></div>
+    <dl class="feats">${MODULES.map(([, n, d]) => `<div><dt>${n}</dt><dd>${d}</dd></div>`).join('')}</dl>
+  </div></section>`; }
 
 /* ---------- mis Lockes ---------- */
 function watchMine() { if (S.myUnsub) S.myUnsub(); S.myList = null;
@@ -136,7 +142,7 @@ function renderHome() {
   const L = S.myList;
   app.innerHTML = `<section class="wrap view">
     <div class="row" style="justify-content:space-between"><h2>Tus Lockes</h2><div class="row"><button class="btn" data-act="joinask">Unirme con un código</button><a class="btn pri" href="#/nuevo">Crear un Locke</a></div></div>
-    ${L === null ? '<p class="note">Cargando…</p>' : L.length ? `<div class="lockes">${L.map(l => `<a class="lk" style="--c:${esc(safeColor(l.color))}" href="#/l/${esc(l.id)}"><span class="e">${esc(l.emoji || '⭐')}</span><h3>${esc(l.name)}</h3><div class="note">${esc(l.game || '')}</div><div class="note">${Object.keys(l.members || {}).length} jugadores${l.ownerId === me() ? ' · lo creaste tú' : ''}</div></a>`).join('')}</div>`
+    ${L === null ? '<p class="note">Cargando…</p>' : L.length ? `<div class="lockes">${L.map(l => `<a class="lk" style="--c:${esc(safeColor(l.color))}" href="#/l/${esc(l.id)}"><span class="e">${esc(l.emoji || '⭐')}</span><h3>${esc(l.name)}</h3><div class="note">${esc(l.game || '')}</div><div class="note">${Object.keys(l.members || {}).length} jugadores${l.ownerId === me() ? ', lo creaste tú' : ''}</div></a>`).join('')}</div>`
       : `<div class="card empty" style="margin-top:20px"><h3>Aún no estás en ningún Locke</h3><p class="note">Crea uno para tu grupo o, si un amigo ya lo ha creado, pídele el código de invitación.</p><div class="row" style="justify-content:center;margin-top:12px"><a class="btn pri" href="#/nuevo">Crear un Locke</a><button class="btn" data-act="joinask">Tengo un código</button></div></div>`}
   </section>`; }
 const safeColor = c => /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#4B3FF2';
@@ -167,43 +173,43 @@ function swatchPick(id) { $(id).addEventListener('click', e => { const b = e.tar
 
 /* ---------- packs de reglas ---------- */
 const PACKS = [
-  {id: 'nuzlocke', e: '💀', name: 'Nuzlocke clásico', desc: 'Las dos reglas de siempre, más los motes.', rules: [
+  {id: 'nuzlocke', cat: 'Base', name: 'Nuzlocke clásico', desc: 'Las dos reglas de siempre, más los motes.', rules: [
     'Solo puedes capturar el primer Pokémon que aparezca en cada ruta, cueva o zona.', 'Si un Pokémon se debilita, está muerto: va al cementerio y no se vuelve a usar.', 'Todos los Pokémon llevan mote.',
     'Cláusula de repetidos: si el primer Pokémon de una zona es una especie (o evolución) que ya tienes, puedes buscar otro.', 'Cláusula de variocolor: un Pokémon variocolor se puede capturar siempre, aunque no sea el primero.']},
-  {id: 'hard', e: '🔥', name: 'Hardlocke', desc: 'Nuzlocke sin red: ni objetos en combate ni margen de error.', rules: [
+  {id: 'hard', cat: 'Dificultad', name: 'Hardlocke', desc: 'Nuzlocke sin red: ni objetos en combate ni margen de error.', rules: [
     'Prohibido usar objetos de curación en combate (pociones, revivir, bayas que uses tú). Fuera de combate sí.', 'Combates en modo Fijo: no cambias de Pokémon cuando el rival debilita al tuyo.',
     'Límite de nivel: ningún Pokémon del equipo puede pasar el nivel del Pokémon más alto del próximo líder.', 'Prohibido comprar objetos de curación: solo los que encuentres.', 'Si pierdes un combate de gimnasio, la partida termina (game over).']},
-  {id: 'random', e: '🎲', name: 'Randomlocke', desc: 'Para juegos aleatorizados: nadie sabe qué va a salir.', rules: [
+  {id: 'random', cat: 'Variante', name: 'Randomlocke', desc: 'Para juegos aleatorizados: nadie sabe qué va a salir.', rules: [
     'El juego se juega aleatorizado (Pokémon salvajes, de entrenadores y, si se quiere, habilidades y movimientos).', 'Se aplican las reglas Nuzlocke: primer Pokémon de cada zona y los debilitados mueren.',
     'Si el primer Pokémon de una zona es legendario, puedes elegir capturarlo o pasar al siguiente encuentro.', 'El inicial se elige al azar: el primero de los tres que te ofrezca el juego aleatorizado.', 'Prohibido mirar los datos de aleatorización (registro del randomizer) durante la partida.']},
-  {id: 'pro', e: '🏆', name: 'Prolocke', desc: 'Locke competitivo: niveles, objetos y combates como en un torneo.', rules: [
+  {id: 'pro', cat: 'Dificultad', name: 'Prolocke', desc: 'Locke competitivo: niveles, objetos y combates como en un torneo.', rules: [
     'Límite de nivel estricto en cada gimnasio: el nivel del as del líder. Si lo pasas, no puedes usar ese Pokémon contra él.', 'Prohibido usar objetos en combate y prohibido el Exp. Compartido.',
     'Combates en modo Fijo y sin cambiar de equipo en la Calle Victoria ni en la Liga.', 'Cláusula de sueño: no puedes dormir a más de un Pokémon del rival a la vez.', 'Prohibido repetir especie en el equipo.',
     'Los combates entre jugadores se juegan con los equipos exportados a Showdown, a nivel 50, sin legendarios.']},
-  {id: 'wed', e: '💍', name: 'Wedlocke', desc: 'Cada Pokémon tiene pareja, y luchan juntos.', rules: [
+  {id: 'wed', cat: 'Variante', name: 'Wedlocke', desc: 'Cada Pokémon tiene pareja, y luchan juntos.', rules: [
     'Los Pokémon se emparejan en parejas macho y hembra en cuanto se capturan.', 'En cada combate solo pueden luchar las dos mitades de una misma pareja.', 'Si uno de la pareja muere, el otro queda viudo y solo puede luchar con una nueva pareja.']},
-  {id: 'mono', e: '🎨', name: 'Monolocke', desc: 'Todo el equipo de un solo tipo.', rules: [
+  {id: 'mono', cat: 'Variante', name: 'Monolocke', desc: 'Todo el equipo de un solo tipo.', rules: [
     'Antes de empezar, cada jugador elige (o sortea en la ruleta) un tipo.', 'Solo puedes usar en combate Pokémon que tengan ese tipo (aunque sea el segundo tipo).', 'Las capturas de otros tipos van a la caja y solo sirven para intercambiar con los demás.']},
-  {id: 'soul', e: '🔗', name: 'Soul Link', desc: 'Para parejas de jugadores: vuestros Pokémon están unidos.', rules: [
+  {id: 'soul', cat: 'Para parejas', name: 'Soul Link', desc: 'Para parejas de jugadores: vuestros Pokémon están unidos.', rules: [
     'Los jugadores van en parejas. Lo que capture cada uno en una zona queda unido al Pokémon que capture el otro en la misma zona.', 'Si un Pokémon muere, su pareja del otro jugador también muere.',
     'Los dos Pokémon unidos tienen que estar a la vez en el equipo o a la vez en la caja.', 'No se puede repetir tipo principal entre los Pokémon de un mismo equipo.']},
-  {id: 'wonder', e: '🌀', name: 'Wonderlocke', desc: 'Lo que capturas, lo cambias a ciegas.', rules: [
+  {id: 'wonder', cat: 'Variante', name: 'Wonderlocke', desc: 'Lo que capturas, lo cambias a ciegas.', rules: [
     'Cada Pokémon que captures se cambia en el Intercambio Prodigioso (o con otro jugador, al azar con la ruleta de cambio) antes de usarlo.', 'Te quedas lo que recibas, sea lo que sea.', 'Si recibes un Pokémon de nivel muy superior al límite del próximo gimnasio, no lo puedes usar hasta pasar ese gimnasio.'],
     modules: ['swapwheel']},
-  {id: 'egg', e: '🥚', name: 'Egglocke', desc: 'Cada captura se cambia por un huevo misterioso.', rules: [
+  {id: 'egg', cat: 'Para grupos', name: 'Egglocke', desc: 'Cada captura se cambia por un huevo misterioso.', rules: [
     'Cada jugador prepara huevos para los demás antes de empezar.', 'Cada vez que capturas un Pokémon, lo cambias por un huevo de otro jugador (al azar).', 'El Pokémon que salga del huevo sustituye a la captura.']},
-  {id: 'genlocke', e: '🧬', name: 'Genlocke', desc: 'Una cadena de juegos: los supervivientes pasan al siguiente.', rules: [
+  {id: 'genlocke', cat: 'Larga duración', name: 'Genlocke', desc: 'Una cadena de juegos: los supervivientes pasan al siguiente.', rules: [
     'Se juegan varios juegos seguidos, uno de cada generación.', 'Al terminar un juego, los Pokémon vivos del equipo final pasan al siguiente juego (con PKHeX o Pokémon Bank).', 'Los que pasan empiezan a nivel 5 como "veteranos" y solo se pueden usar a partir del segundo gimnasio.']},
-  {id: 'roulette', e: '🎰', name: 'Ruletalocke', desc: 'La ruleta manda: premios y castigos tras cada gimnasio.', rules: [
+  {id: 'roulette', cat: 'Para grupos', name: 'Ruletalocke', desc: 'La ruleta manda: premios y castigos tras cada gimnasio.', rules: [
     'Tras cada gimnasio, cada jugador gira la ruleta y cumple lo que salga.', 'Los castigos se cumplen hasta el siguiente gimnasio.', 'Si la ruleta te da otro giro, giras otra vez y te quedas con los dos resultados.'],
     modules: ['roulette', 'randomgen'], rewards: ['😈 Sin objetos hasta el próximo gimnasio', '🙈 Juega el próximo combate sin mirar debilidades', '⛔ Tu mejor Pokémon descansa un gimnasio', '🔄 Cambia un Pokémon con otro jugador', '🎁 Elige un castigo para otro', '🍬 Caramelo raro gratis']},
-  {id: 'nocenter', e: '🏥', name: 'Sin Centros Pokémon', desc: 'Inventado: curarse cuesta caro.', rules: [
+  {id: 'nocenter', cat: 'Original de Locke Lab', name: 'Sin Centros Pokémon', desc: 'Curarse cuesta caro: nada de Centros Pokémon.', rules: [
     'Prohibido usar los Centros Pokémon. Solo te curas con objetos o con las camas que te ofrezca el juego.', 'Se permite curarse en el Centro una sola vez justo antes de la Liga.']},
-  {id: 'chaos', e: '🌪️', name: 'Caoslocke', desc: 'Inventado: el grupo decide tu desgracia.', rules: [
+  {id: 'chaos', cat: 'Original de Locke Lab', name: 'Caoslocke', desc: 'El grupo decide tus castigos.', rules: [
     'Al empezar cada ruta, otro jugador elige qué Pokémon de tu equipo no puedes usar en ella.', 'El último de la clasificación tras cada gimnasio elige una norma extra para el primero hasta el siguiente gimnasio.', 'Cada vez que pierdes un combate entre jugadores, el ganador elige un Pokémon de tu caja y pasa al cementerio.']}
 ];
 function packsHTML() { return `<fieldset><legend>Packs de reglas</legend><p class="note" style="margin:0 0 10px">Pulsa un pack para añadir sus normas a las de abajo (las que ya tengas no se repiten). Luego puedes quitar o cambiar las que quieras.</p>
-  <div class="mods" id="bPacks">${PACKS.map(p => `<button type="button" class="pack" data-pack="${p.id}"><span style="font-size:22px">${p.e}</span><span><b>${p.name}</b><small>${p.desc}</small><small class="pk-st"></small></span></button>`).join('')}</div></fieldset>`; }
+  <div class="mods" id="bPacks">${PACKS.map(p => `<button type="button" class="pack" data-pack="${p.id}"><span class="pk-cat">${p.cat}</span><b>${p.name}</b><small>${p.desc}</small><small class="pk-st"></small></button>`).join('')}</div></fieldset>`; }
 function wirePacks(sync) { const st = () => { const have = new Set(lines($('bRules').value, 500, 300)); document.querySelectorAll('#bPacks [data-pack]').forEach(b => { const p = PACKS.find(x => x.id === b.dataset.pack), on = p.rules.every(r => have.has(r)); b.setAttribute('aria-pressed', on); b.querySelector('.pk-st').textContent = on ? '✓ Añadido' : ''; }); };
   $('bPacks').addEventListener('click', e => { const b = e.target.closest('[data-pack]'); if (!b) return; const p = PACKS.find(x => x.id === b.dataset.pack);
     const cur = lines($('bRules').value, 500, 300), have = new Set(cur), on = p.rules.every(r => have.has(r));
@@ -295,7 +301,7 @@ function renderLocke(tab, fromData) {
   const st = standings();
   app.innerHTML = `<section class="hero lhero"><div class="wrap hero-in">
       <div class="hero-txt"><div class="lk-emoji" aria-hidden="true">${esc(L.emoji || '⭐')}</div><h1>${L.modules?.board && st[0]?.pts > 0 ? esc(st[0].name) + ' lidera el Locke' : esc(L.name)}</h1>
-        <p class="lead">${L.modules?.board && st[0]?.pts > 0 ? esc(L.name) + ' · ' : ''}${esc(L.game || 'Juego sin elegir')} · ${players().length} jugadores${isMember() ? '' : ' · estás mirando'}</p>
+        <dl class="meta">${L.modules?.board && st[0]?.pts > 0 ? `<div><dt>Locke</dt><dd>${esc(L.name)}</dd></div>` : ''}<div><dt>Juego</dt><dd>${esc(L.game || 'Sin elegir')}</dd></div><div><dt>Jugadores</dt><dd>${players().length}</dd></div>${isMember() ? '' : '<div><dt>Modo</dt><dd>Solo mirar</dd></div>'}</dl>
         ${isOwner() ? `<button class="btn sm gold" data-act="invite">Invitar</button>` : ''}
         ${L.modules?.board ? '' : `<div class="who-list">${players().map(p => `<span class="chip"><span class="dot" style="background:${esc(safeColor(p.color))}"></span>${esc(p.name)}</span>`).join('')}</div>`}</div>
       ${L.modules?.board ? podium(st) : ''}</div></section>
@@ -318,7 +324,7 @@ function standings() { const c = calc(); return players().map(p => ({...p, ...c[
 /* ---------- inicio ---------- */
 function vHome(T) { const L = S.L, st = standings(), last = [...(S.D.log || [])].sort((a, b) => b.at - a.at).slice(0, 8);
   T.innerHTML = `<div class="cols"><div>
-    ${L.modules?.board ? `<div class="card"><h3>Cómo va</h3><ol style="margin:10px 0 0;padding-left:22px">${st.map(p => `<li style="padding:4px 0"><b>${esc(p.name)}</b> · ${fmt(p.pts)} pts · ${p.gyms.size} medallas · ${p.dead} muertes</li>`).join('')}</ol></div>` : ''}
+    ${L.modules?.board ? `<div class="card"><h3>Cómo va</h3><ol style="margin:10px 0 0;padding-left:22px">${st.map(p => `<li style="padding:4px 0"><b>${esc(p.name)}</b>: ${fmt(p.pts)} puntos, ${p.gyms.size} medallas, ${p.dead} muertes</li>`).join('')}</ol></div>` : ''}
     <div class="card"><h3>Últimos movimientos</h3>${last.length ? `<ul class="log">${last.map(logLi).join('')}</ul>` : '<p class="note">Todavía no ha pasado nada. Empieza añadiendo tus Pokémon en Cajas.</p>'}</div>
   </div><div>
     ${isOwner() && players().length < 2 ? `<div class="card"><h3>Invita a tu grupo</h3><p class="note">Pásales el enlace de invitación. Entran con Google y aparecen aquí.</p><button class="btn gold" data-act="invite" style="margin-top:10px">Ver enlace de invitación</button></div>` : ''}
@@ -329,8 +335,8 @@ function vHome(T) { const L = S.L, st = standings(), last = [...(S.D.log || [])]
 function vBoard(T) { const L = S.L, st = standings(), N = (L.gyms || []).length, sc = L.scoring || DEF_SCORING;
   const ev = [...(S.D.events || [])].sort((a, b) => b.at - a.at).slice(0, 30);
   const tile = (v, t) => `<div><b class="${v < 0 ? 'neg' : ''}">${sgn(v) || '0'}</b>${t}</div>`;
-  T.innerHTML = `<h2>Clasificación</h2><div class="scoring">${tile(+sc.pvp || 0, 'Ganar un combate a otro')}${tile(0, 'Perder un combate')}${GYM_RES.map(([k, n]) => tile(+sc.gym?.[k] || 0, k === 'wipe' ? 'Wipe en gimnasio' : 'Gimnasio ' + n.toLowerCase().replace('sin', 'sin').replace(/^(\d)/, 'con $1'))).join('')}</div><div class="cols"><div class="card"><h3>Tabla</h3><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Jugador</th><th class="hide-s">Medallas</th><th class="n">Combates</th><th class="n">Capturas</th><th class="n">Muertes</th><th class="n">Puntos</th></tr></thead><tbody>
-    ${st.map((p, i) => `<tr><td>${i + 1}</td><td>${pchip(p.id)}</td><td class="hide-s"><div class="badges" aria-label="${p.gyms.size} de ${N}">${Array.from({length: N}, (_, k) => `<i class="${p.gyms.has(k) ? 'on' : ''}" title="${esc(L.gyms[k])}"></i>`).join('')}</div></td><td class="n">${p.w}V · ${p.l}D</td><td class="n">${p.caught}</td><td class="n">${p.dead}</td><td class="n pts">${fmt(p.pts)}</td></tr>`).join('')}</tbody></table></div>
+  T.innerHTML = `<h2>Clasificación</h2><div class="scoring">${tile(+sc.pvp || 0, 'Ganar un combate a otro')}${tile(0, 'Perder un combate')}${GYM_RES.map(([k, n]) => tile(+sc.gym?.[k] || 0, k === 'wipe' ? 'Wipe en gimnasio' : 'Gimnasio ' + n.toLowerCase().replace('sin', 'sin').replace(/^(\d)/, 'con $1'))).join('')}</div><div class="cols"><div class="card"><h3>Tabla</h3><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Jugador</th><th class="hide-s">Medallas</th><th class="n" title="Victorias–derrotas">Combates</th><th class="n">Capturas</th><th class="n">Muertes</th><th class="n">Puntos</th></tr></thead><tbody>
+    ${st.map((p, i) => `<tr><td>${i + 1}</td><td>${pchip(p.id)}</td><td class="hide-s"><div class="badges" aria-label="${p.gyms.size} de ${N}">${Array.from({length: N}, (_, k) => `<i class="${p.gyms.has(k) ? 'on' : ''}" title="${esc(L.gyms[k])}"></i>`).join('')}</div></td><td class="n">${p.w}–${p.l}</td><td class="n">${p.caught}</td><td class="n">${p.dead}</td><td class="n pts">${fmt(p.pts)}</td></tr>`).join('')}</tbody></table></div>
     <p class="note" style="margin-top:10px">Capturas y muertes se cuentan solas con las cajas. Los combates entre jugadores se apuntan en Combates.</p>
     <h3 style="margin-top:20px">Últimos resultados</h3><ul class="log">${ev.length ? ev.map(e => evLi(e, sc)).join('') : '<li class="note">Sin resultados todavía.</li>'}</ul></div>
     ${isMember() ? `<div class="card"><h3>Apuntar un gimnasio</h3>
@@ -345,8 +351,8 @@ function vBoard(T) { const L = S.L, st = standings(), N = (L.gyms || []).length,
     $('gGo').disabled = false; });
   T.querySelectorAll('[data-delev]').forEach(b => b.onclick = async () => { if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = '¿Seguro?'; return; } try { await lcol('events').doc(b.dataset.delev).delete(); } catch (e) { b.textContent = 'Error'; } }); }
 function evLi(e, sc) { const L = S.L; let txt, pts;
-  if (e.type === 'pvp') { txt = `<b>${esc(pname(e.winner))}</b> gana a ${esc(pname(e.loser))}${e.gymDraw != null ? ' · sorteo de ' + esc(L.gyms?.[e.gymDraw] || '') : ''}`; pts = +sc.pvp || 0; }
-  else { txt = `<b>${esc(pname(e.player))}</b> · ${esc(L.gyms?.[e.gym] || 'Gimnasio')} · ${GYM_RES.find(r => r[0] === e.result)?.[1] || ''}`; pts = +sc.gym?.[e.result] || 0; }
+  if (e.type === 'pvp') { txt = `<b>${esc(pname(e.winner))}</b> gana a ${esc(pname(e.loser))}${e.gymDraw != null ? ', sorteo de ' + esc(L.gyms?.[e.gymDraw] || '') : ''}`; pts = +sc.pvp || 0; }
+  else { txt = `<b>${esc(pname(e.player))}</b> en ${esc(L.gyms?.[e.gym] || 'Gimnasio')}: ${(GYM_RES.find(r => r[0] === e.result)?.[1] || '').toLowerCase()}`; pts = +sc.gym?.[e.result] || 0; }
   const can = isOwner() || e.by === me();
   return `<li><span class="${pts < 0 ? 'minus' : 'plus'}">${sgn(pts)}</span><span class="txt">${txt}</span><time>${when(e.at)}</time>${can ? `<button class="link" data-delev="${esc(e._id)}">Borrar</button>` : ''}</li>`; }
 
@@ -383,24 +389,24 @@ function vBoxes(T) { const ids = players().map(p => p.id); if (!S.boxOwner || !i
   const o = S.boxOwner, L = ownMons(o), alive = L.filter(m => !m.dead), dead = L.filter(m => m.dead), mine = o === me() || isOwner();
   const pages = Math.max(1, Math.ceil(alive.length / 30)); S.boxPage = Math.min(S.boxPage || 0, pages - 1); const pg = S.boxPage;
   const cells = Array.from({length: 30}, (_, k) => { const m = alive[pg * 30 + k]; return m ? slotHTML(m, pg * 30 + k + 1) : `<div class="slot empty"><span class="no">${pg * 30 + k + 1}</span></div>`; }).join('');
-  T.innerHTML = `<h2>Cajas PC</h2><p class="note" style="margin:8px 0 16px;max-width:70ch">Cada Pokémon ocupa un hueco numerado de su caja. 🎒 = en el equipo. Los demás ven la especie, el mote y el nivel; los ataques y objetos solo los ves tú.</p>
+  T.innerHTML = `<h2>Cajas PC</h2><p class="note" style="margin:8px 0 16px;max-width:70ch">Cada Pokémon ocupa un hueco numerado de su caja. EQ marca a los del equipo. Los demás ven la especie, el mote y el nivel; los ataques y objetos solo los ves tú.</p>
     <div class="owners" role="group" aria-label="Caja de">${players().map(p => `<button data-owner="${esc(p.id)}" aria-pressed="${p.id === o}">${esc(p.name)} (${ownMons(p.id).filter(m => !m.dead).length})</button>`).join('')}</div>
     <div class="cols"><div>
       <div class="pcbox"><div class="boxhead"><button id="boxPrev" aria-label="Caja anterior" ${pg ? '' : 'disabled'}>◀</button><b>Caja ${pg + 1}</b><button id="boxNext" aria-label="Caja siguiente" ${pg < pages - 1 ? '' : 'disabled'}>▶</button></div><div class="box">${cells}</div></div>
-      <p class="note" style="margin-top:10px">${alive.length} vivos · ${dead.length} en el cementerio${alive.filter(m => m.team).length ? ' · ' + alive.filter(m => m.team).length + ' en el equipo' : ''}</p>
+      <p class="note" style="margin-top:10px">${alive.length} vivos, ${dead.length} en el cementerio${alive.filter(m => m.team).length ? ', ' + alive.filter(m => m.team).length + ' en el equipo' : ''}</p>
       ${dead.length ? `<div class="pcbox grave" style="margin-top:20px"><div class="boxhead"><b>Cementerio</b><span class="note" style="color:#123;padding:0 8px">${dead.length}</span></div><div class="box">${dead.map(m => slotHTML(m)).join('')}</div></div>` : ''}</div>
     <div>
-    ${mine ? `${isGen5() ? `<div class="card"><h3>Cargar partida (.sav)</h3><p class="note" style="margin:0 0 10px">Elige el <code>.sav</code> de tu emulador (melonDS, DeSmuME…). Tu equipo y tus cajas del PC se pasan aquí. Solo se lee el archivo: nunca se modifica.${o !== me() ? ' Se cargará en la caja de ' + esc(pname(o)) + '.' : ''}</p>
-        <label class="btn pri" for="savFile" style="cursor:pointer">Elegir .sav</label><input type="file" id="savFile" accept=".sav,.dsv" class="hidden"><div class="msg" id="savMsg" role="status"></div></div>` : ''}
+    ${mine ? `${isGen5() && o === me() ? `<div class="card"><h3>Tu partida</h3><p class="note" style="margin:0 0 12px">Vincula el <code>.sav</code> de tu emulador (melonDS, DeSmuME…) y tu equipo y las cajas del PC aparecen aquí. En Chrome o Edge de ordenador se actualiza sola cada vez que guardas. Solo se lee el archivo: nunca se modifica.</p>
+        <div id="savLink"></div><input type="file" id="savFile" accept=".sav,.dsv" class="hidden"><div class="msg" id="savMsg" role="status"></div></div>` : ''}
       <div class="card"><h3>Añadir un Pokémon</h3>
       <label class="f" for="mSp">Especie</label><input id="mSp" list="dexList" autocomplete="off" placeholder="Escribe: Pikachu, Charmander…"><datalist id="dexList"></datalist>
       <div class="grid2"><div><label class="f" for="mNick">Mote</label><input id="mNick" maxlength="20"></div><div><label class="f" for="mLv">Nivel</label><input id="mLv" type="number" min="1" max="100" value="5"></div></div>
       <label class="f" for="mWhere">Dónde lo capturaste</label><input id="mWhere" maxlength="40" placeholder="Ruta 1">
-      <label class="check"><input type="checkbox" id="mShiny"> Variocolor ✨</label><label class="check"><input type="checkbox" id="mTeam"> En el equipo 🎒</label>
+      <label class="check"><input type="checkbox" id="mShiny"> Variocolor</label><label class="check"><input type="checkbox" id="mTeam"> En el equipo</label>
       <div class="msg" id="mMsg"></div><button class="btn pri" id="mAdd">Añadir a la caja</button></div>
       <div class="card"><h3>Pegar desde Showdown</h3><p class="note">Pega uno o varios Pokémon exportados de Showdown o de PKHeX (copiar como texto de Showdown).</p><textarea id="mSd" spellcheck="false" placeholder="Garchomp @ Choice Scarf&#10;Ability: Rough Skin&#10;Level: 50&#10;- Earthquake"></textarea><div class="msg" id="mSdMsg"></div><button class="btn pri" id="mSdGo" style="width:100%">Añadir a la caja</button></div>` : ''}
       <div class="card"><h3>Exportar a Showdown</h3><p class="note" style="margin:0 0 10px">Copia los Pokémon en formato Showdown. En <a href="https://play.pokemonshowdown.com/teambuilder" target="_blank" rel="noopener">el Teambuilder</a>: New Team → Import from text.</p>
-        <select id="exWhat" aria-label="Qué exportar"><option value="team">El equipo (🎒 o los 6 primeros)</option><option value="box">Toda la caja</option></select>
+        <select id="exWhat" aria-label="Qué exportar"><option value="team">El equipo (o los 6 primeros)</option><option value="box">Toda la caja</option></select>
         <textarea id="exText" readonly spellcheck="false" style="min-height:140px;margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="btn ice" id="exCopy">Copiar</button></div><div class="msg" id="exMsg"></div></div>
     </div></div>`;
   T.querySelector('.owners').onclick = e => { const b = e.target.closest('[data-owner]'); if (b) { S.boxOwner = b.dataset.owner; S.boxPage = 0; vBoxes(T); } };
@@ -411,6 +417,7 @@ function vBoxes(T) { const ids = players().map(p => p.id); if (!S.boxOwner || !i
   $('exCopy').onclick = async () => { try { await navigator.clipboard.writeText($('exText').value); say('exMsg', 'Copiado.'); } catch (e) { $('exText').select(); say('exMsg', 'Cópialo a mano (Ctrl+C).'); } };
   if (!mine) return;
   $('savFile')?.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importSav(f, o); });
+  renderLinkState(); linkResume();
   loadDex().then(() => { const dl = $('dexList'); if (dl && !dl.children.length) dl.innerHTML = DEX.s.map(s => `<option value="${esc(s[0])}">`).join(''); });
   $('mAdd').onclick = async () => { await loadDex(); const sp = findSpecies($('mSp').value), msg = sayer('mMsg'); if (!sp) { msg.textContent = 'No encuentro esa especie. Elige un nombre de la lista.'; return; }
     const m = {owner: o, catcher: o, sp: sp.num, form: sp.form || '', nick: $('mNick').value.trim().slice(0, 20), lv: Math.max(1, Math.min(100, +$('mLv').value || 1)), where: $('mWhere').value.trim().slice(0, 40), shiny: $('mShiny').checked, team: $('mTeam').checked, dead: false, slot: Date.now(), by: me(), at: Date.now()};
@@ -422,10 +429,34 @@ function vBoxes(T) { const ids = players().map(p => p.id); if (!S.boxOwner || !i
         if (o === me()) await db.doc(`lockes/${S.lid}/monsPriv/${id}`).set({owner: me(), text: s.text.slice(0, 1500)}); ok++; addLog('catch', [o], {sp: spName(sp.num), nick: s.nick, where: 'Showdown'}); } catch (e) { bad.push(s.species); } }
     msg.textContent = `${ok} añadidos.` + (bad.length ? ` No reconozco: ${bad.join(', ')}.` : ''); }; }
 let SAVMD = null;
-async function importSav(file, owner) { const msg = sayer('savMsg'); msg.textContent = 'Leyendo la partida…';
+/* partida vinculada: en Chrome/Edge de ordenador se elige el .sav una vez y la caja se actualiza sola cada vez que guardas */
+const LINK = {h: null, last: 0, timer: null, busy: false, lid: null, name: ''};
+const hdb = () => new Promise((ok, ko) => { const r = indexedDB.open('lockelab-sav', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+const hput = async (k, v) => { const d = await hdb(); return new Promise(ok => { const t = d.transaction('h', 'readwrite'); v ? t.objectStore('h').put(v, k) : t.objectStore('h').delete(k); t.oncomplete = ok; }); };
+const hget = async k => { const d = await hdb(); return new Promise(ok => { const q = d.transaction('h').objectStore('h').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); };
+const linkKey = () => `${S.lid}:${me()}`;
+function linkStop() { clearInterval(LINK.timer); LINK.timer = null; LINK.h = null; LINK.lid = null; }
+async function linkTick() { if (!LINK.h || LINK.busy || LINK.lid !== S.lid) return; LINK.busy = true;
+  try { const f = await LINK.h.getFile(); if (f.lastModified !== LINK.last) { const first = !LINK.last; LINK.last = f.lastModified; await importSav(new Uint8Array(await f.arrayBuffer()), me(), !first); } }
+  catch (e) { linkStop(); say('savMsg', 'Se ha perdido el acceso a la partida. Pulsa «Vincular partida» otra vez.', 1); renderLinkState(); }
+  LINK.busy = false; }
+async function linkStart(h) { LINK.h = h; LINK.name = h.name; LINK.lid = S.lid; LINK.last = 0; clearInterval(LINK.timer); renderLinkState(); await linkTick(); if (LINK.h) LINK.timer = setInterval(linkTick, 4000); renderLinkState(); }
+async function linkConnect() { if (!window.showOpenFilePicker) { say('savMsg', 'Este navegador no deja vincular el archivo. Hace falta Chrome o Edge en un ordenador. Mientras, usa «Subir el .sav».', 1); return; }
+  const saved = await hget(linkKey()).catch(() => null);
+  if (saved && !LINK.h) { try { if (await saved.requestPermission({mode: 'read'}) === 'granted') return linkStart(saved); } catch (e) {} }
+  try { const [h] = await showOpenFilePicker({types: [{description: 'Partida de Pokémon', accept: {'application/octet-stream': ['.sav', '.dsv']}}]}); await hput(linkKey(), h).catch(() => {}); linkStart(h); }
+  catch (e) { if (e.name !== 'AbortError') say('savMsg', 'No se ha podido abrir el archivo.', 1); } }
+async function linkForget() { linkStop(); await hput(linkKey(), null).catch(() => {}); say('savMsg', 'Partida desvinculada. Tu caja se queda como estaba.'); renderLinkState(); }
+async function linkResume() { if (!window.showOpenFilePicker || LINK.h || !S.lid || !me()) return; const h = await hget(linkKey()).catch(() => null); if (!h) return;
+  try { if (await h.queryPermission({mode: 'read'}) === 'granted') linkStart(h); else { LINK.name = h.name; LINK.pending = true; renderLinkState(); } } catch (e) {} }
+function renderLinkState() { const el = $('savLink'); if (!el) return; const on = LINK.h && LINK.lid === S.lid;
+  el.innerHTML = on ? `<p class="linked"><span class="pulse" aria-hidden="true"></span>Vinculada a <b>${esc(LINK.name)}</b>. Se actualiza sola cuando guardas en el juego, mientras esta pestaña esté abierta.</p><button class="btn sm" data-act="savforget">Desvincular</button>`
+    : `${LINK.pending && LINK.name ? `<p class="note">Tienes vinculada <b>${esc(LINK.name)}</b>. Pulsa para reanudar la actualización automática.</p>` : ''}<div class="row"><button class="btn pri" data-act="savlink">${LINK.pending ? 'Reanudar' : 'Vincular partida'}</button><label class="link" for="savFile" style="cursor:pointer">o subir el .sav una vez</label></div>`; }
+
+async function importSav(file, owner, quiet) { const msg = sayer('savMsg'); if (!quiet) msg.textContent = 'Leyendo la partida…';
   try { if (!window.Sav5) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'sav5.js?v=1'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
     if (!SAVMD) SAVMD = await (await fetch('sav5.json?v=1')).json(); await loadDex();
-    const r = Sav5.parse(new Uint8Array(await file.arrayBuffer()), SAVMD);
+    const r = Sav5.parse(file instanceof Uint8Array ? file : new Uint8Array(await file.arrayBuffer()), SAVMD);
     const list = [...r.party.map((m, i) => ({...m, team: true, ord: i})), ...r.boxes.map(m => ({...m, team: false, ord: 6 + (m.box - 1) * 30 + m.pos - 1}))].filter(m => !m.egg);
     const have = Object.fromEntries(ownMons(owner).filter(m => m.pid).map(m => [m.pid, m]));
     let added = 0, upd = 0, skip = 0; const base = Date.now();
@@ -435,9 +466,9 @@ async function importSav(file, owner) { const msg = sayer('savMsg'); msg.textCon
       if (old && old.lv === doc.lv && old.nick === doc.nick && old.team === doc.team && old.sp === doc.sp && old.slot === doc.slot) continue;
       await lcol('mons').doc(id).set(doc); if (owner === me()) await db.doc(`lockes/${S.lid}/monsPriv/${id}`).set({owner: me(), text: s.sdText.slice(0, 1500)});
       if (old) upd++; else { added++; addLog('catch', [owner], {sp: spName(s.num), nick: doc.nick, where: 'partida .sav'}); } }
-    msg.textContent = `Partida cargada: ${added} nuevos, ${upd} actualizados.` + (skip ? ` ${skip} no se reconocen (Pokémon que no existen en el juego original): añádelos a mano.` : '');
+    if (quiet && !added && !upd) return; msg.textContent = (quiet ? `Actualizada a las ${new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})}: ` : '') + `Partida cargada: ${added} nuevos, ${upd} actualizados.` + (skip ? ` ${skip} no se reconocen (Pokémon que no existen en el juego original): añádelos a mano.` : '');
   } catch (e) { console.warn(e); msg.className = 'msg err'; msg.textContent = e.message || 'No se ha podido leer la partida.'; } }
-function slotHTML(m, n) { return `<button class="slot${m.dead ? ' dead' : ''}${m.team && !m.dead ? ' team' : ''}" data-mon="${esc(m._id)}" aria-label="${esc((m.nick || spName(m.sp)) + ', ' + spName(m.sp) + ', nivel ' + (m.lv | 0))}">${n ? `<span class="no">${n}</span>` : ''}${m.team && !m.dead ? '<span class="flag">🎒</span>' : m.shiny ? '<span class="flag">✨</span>' : ''}${spr(m.sp, 64)}<b>${esc(m.nick || spName(m.sp))}</b><small>${m.dead ? '✝ ' + esc(m.deathWhere || 'Caído') : 'Nv. ' + (m.lv | 0)}</small></button>`; }
+function slotHTML(m, n) { return `<button class="slot${m.dead ? ' dead' : ''}${m.team && !m.dead ? ' team' : ''}" data-mon="${esc(m._id)}" aria-label="${esc((m.nick || spName(m.sp)) + ', ' + spName(m.sp) + ', nivel ' + (m.lv | 0))}">${n ? `<span class="no">${n}</span>` : ''}${m.team && !m.dead ? '<span class="flag eq" title="En el equipo">EQ</span>' : ''}${m.shiny ? '<span class="flag sh" title="Variocolor">★</span>' : ''}${spr(m.sp, 64)}<b>${esc(m.nick || spName(m.sp))}</b><small>${m.dead ? '✝ ' + esc(m.deathWhere || 'Caído') : 'Nv. ' + (m.lv | 0)}</small></button>`; }
 function parseShowdown(text) { const out = [];
   for (const block of String(text || '').replace(/\r/g, '').split(/\n\s*\n/)) { const L = block.split('\n').map(x => x.trim()).filter(Boolean); if (!L.length) continue;
     let head = L[0].split(' @ ')[0].replace(/\((M|F)\)\s*$/, '').trim(), nick = '', species = head; const m = head.match(/^(.*)\(([^()]+)\)\s*$/); if (m) { nick = m[1].trim(); species = m[2].trim(); }
@@ -445,11 +476,11 @@ function parseShowdown(text) { const out = [];
     if (species) out.push({nick, species, level: Math.min(100, lv), shiny, text: L.join('\n')}); } return out; }
 function monDialog(id) { const m = (S.D.mons || []).find(x => x._id === id); if (!m) return; const d = $('dlg'), mine = m.owner === me() || isOwner(), priv = S.D.priv?.[id];
   loadDex().then(() => {
-    d.innerHTML = `<div class="row" style="align-items:center">${spr(m.sp, 96)}<div><h3>${esc(m.nick || spName(m.sp))}</h3><div class="note">${esc(spName(m.sp))}${m.form ? ' (' + esc(m.form) + ')' : ''} · Nv. ${m.lv | 0}${m.shiny ? ' · ✨' : ''}</div><div class="types" style="margin-top:6px">${spTypes(m.sp).map(t => `<span class="ty" style="background:${TC[t]}">${TES[t]}</span>`).join('')}</div></div></div>
+    d.innerHTML = `<div class="row" style="align-items:center">${spr(m.sp, 96)}<div><h3>${esc(m.nick || spName(m.sp))}</h3><div class="note">${esc(spName(m.sp))}${m.form ? ' (' + esc(m.form) + ')' : ''} · Nv. ${m.lv | 0}${m.shiny ? ', variocolor' : ''}</div><div class="types" style="margin-top:6px">${spTypes(m.sp).map(t => `<span class="ty" style="background:${TC[t]}">${TES[t]}</span>`).join('')}</div></div></div>
     <p class="note">De ${esc(pname(m.owner))}${m.catcher !== m.owner ? ' (lo capturó ' + esc(pname(m.catcher)) + ')' : ''}${m.where ? ' · ' + esc(m.where) : ''}${m.dead ? ' · ✝ ' + esc(m.deathWhere || 'caído') : ''}</p>
     ${priv?.text && m.owner === me() ? `<details><summary>Datos de Showdown (solo los ves tú)</summary><pre style="white-space:pre-wrap;font-size:13px">${esc(priv.text)}</pre></details>` : ''}
     ${mine ? `<div class="grid2"><div><label class="f" for="eNick">Mote</label><input id="eNick" maxlength="20" value="${esc(m.nick || '')}"></div><div><label class="f" for="eLv">Nivel</label><input id="eLv" type="number" min="1" max="100" value="${m.lv | 0}"></div></div>
-      <label class="check"><input type="checkbox" id="eTeam" ${m.team ? 'checked' : ''}> En el equipo 🎒</label>
+      <label class="check"><input type="checkbox" id="eTeam" ${m.team ? 'checked' : ''}> En el equipo</label>
       <label class="check"><input type="checkbox" id="eDead" ${m.dead ? 'checked' : ''}> Ha muerto (va al cementerio)</label>
       <div id="eDeadBox" class="${m.dead ? '' : 'hidden'}"><label class="f" for="eDW">Dónde o contra quién cayó</label><input id="eDW" maxlength="40" value="${esc(m.deathWhere || '')}"></div>` : ''}
     <div class="msg" id="eMsg"></div><div class="row" style="justify-content:space-between;margin-top:14px">${mine ? '<button class="btn sm danger" id="eDel">Quitar de la caja</button>' : '<span></span>'}<div class="row"><button class="btn sm" data-close>Cerrar</button>${mine ? '<button class="btn sm pri" id="eSave">Guardar</button>' : ''}</div></div>`;
@@ -478,7 +509,7 @@ function vTrades(T) { const others = players().filter(p => p.id !== me());
     ${S.L.modules?.swapwheel && players().length > 1 ? `<h2 style="margin-top:40px">Ruleta de cambio</h2><p class="note" style="margin:8px 0 20px;max-width:70ch">En la ruleta salen los Pokémon de la caja del que da. El que salga pasa a la caja del que recibe.</p>
       <div class="cols"><div style="display:flex;flex-direction:column;align-items:center"><div class="wheel"><canvas id="wheel2" aria-label="Ruleta de cambio"></canvas><div class="pointer"></div><div class="hub"><button id="spin2" ${isMember() ? '' : 'disabled'}>GIRAR</button></div></div><div id="res2" aria-live="polite" style="text-align:center"></div></div>
       <div class="card"><div class="grid2"><div><label class="f" for="cGiver">Da</label>${pSel('cGiver', players(), S.cGiver || players()[0].id)}</div><div><label class="f" for="cTarget">Recibe</label>${pSel('cTarget', players(), S.cTarget || players()[1].id)}</div></div>
-        <label class="check" style="margin-top:8px"><input type="checkbox" id="cOnly" ${S.cOnly ? 'checked' : ''}> Solo el equipo (🎒)</label><div class="msg" id="cInfo"></div></div></div>` : ''}
+        <label class="check" style="margin-top:8px"><input type="checkbox" id="cOnly" ${S.cOnly ? 'checked' : ''}> Solo los del equipo</label><div class="msg" id="cInfo"></div></div></div>` : ''}
     <div class="card" style="margin-top:28px"><h3>Historial de intercambios</h3><ul class="log">${done.length ? done.map(t => `<li><span class="txt">${t.type === 'gift' ? `<b>${esc(pname(t.from))}</b> pasa ${esc(t.aL)} a <b>${esc(pname(t.to))}</b>` : t.type === 'wheel' ? `🎡 Ruleta de cambio: ${esc(t.aL)} pasa de <b>${esc(pname(t.from))}</b> a <b>${esc(pname(t.to))}</b>` : `<b>${esc(pname(t.from))}</b> y <b>${esc(pname(t.to))}</b> cambian ${esc(t.aL)} ⇄ ${esc(t.bL)}`}</span><time>${when(t.doneAt || t.at)}</time></li>`).join('') : '<li class="note">Aún no hay intercambios.</li>'}</ul></div>`;
   const fill = () => { const s = $('tTheirs'); if (s) s.innerHTML = alive($('tTo').value).map(m => `<option value="${esc(m._id)}">${esc(monLabel(m))}</option>`).join('') || '<option value="">(caja vacía)</option>'; };
   if ($('tTo')) { fill(); $('tTo').onchange = fill; }
@@ -560,7 +591,7 @@ function vRules(T) { const L = S.L.rules || []; T.innerHTML = `<div class="card"
 const LOGTAG = {create: ['Creado', '#4B3FF2'], join: ['Entra', '#1E9BD7'], gym: ['Gimnasio', '#2FA36B'], pvp: ['Combate', '#E0475B'], draw: ['Sorteo', '#A23CC9'], spin: ['Ruleta', '#D4A20F'], catch: ['Captura', '#2FA36B'], death: ['Muerte', '#1B1F3B'], trade: ['Intercambio', '#F08A24'], random: ['Aleatorio', '#a07bff'], leave: ['Sale', '#4A5078']};
 function logText(x) { const d = x.d || {}, N = id => esc(pname(id));
   switch (x.t) { case 'create': return `Se crea el Locke «${esc(d.name)}»`; case 'join': return `${esc(d.name)} entra en el Locke`; case 'leave': return `${esc(d.name)} sale del Locke`;
-    case 'gym': return `${N(x.who[0])} · ${esc(d.gym)} · ${GYM_RES.find(r => r[0] === d.result)?.[1] || ''}`; case 'pvp': return `${esc(d.winner)} gana a ${esc(d.loser)}`;
+    case 'gym': return `${N(x.who[0])} en ${esc(d.gym)}: ${(GYM_RES.find(r => r[0] === d.result)?.[1] || '').toLowerCase()}`; case 'pvp': return `${esc(d.winner)} gana a ${esc(d.loser)}`;
     case 'draw': return `Sorteo de ${esc(d.gym)}: ${esc(d.matches)}`; case 'spin': return `${N(x.who[0])} gira la ruleta: ${esc(d.reward)}`;
     case 'catch': return `${N(x.who[0])} captura ${esc(d.nick ? d.nick + ' (' + d.sp + ')' : d.sp)}${d.where ? ' en ' + esc(d.where) : ''}`; case 'death': return `✝ Muere ${esc(d.nick || d.sp)} de ${N(x.who[0])}${d.where ? ' · ' + esc(d.where) : ''}`;
     case 'trade': return esc(d.txt); case 'random': return `${N(x.who[0])} genera ${d.kind === 'leg' ? 'un legendario' : 'un Pokémon aleatorio'}: ${esc(d.sp)}`; default: return esc(x.t); } }
@@ -635,7 +666,7 @@ async function invite() { const d = $('dlg'); d.innerHTML = '<p class="note">Car
 /* ---------- clics globales ---------- */
 document.addEventListener('click', e => { const a = e.target.closest('[data-act],[data-close]'); if (!a) return;
   if (a.hasAttribute('data-close')) { a.closest('dialog')?.close(); return; }
-  ({login, logout: () => auth.signOut().then(() => location.hash = '#/'), joinask: askJoin, invite})[a.dataset.act]?.(); });
+  ({login, logout: () => { linkStop(); auth.signOut().then(() => location.hash = '#/'); }, joinask: askJoin, invite, savlink: linkConnect, savforget: linkForget})[a.dataset.act]?.(); });
 
 if (auth) auth.onAuthStateChanged(u => { S.user = u; S.ready = true; renderWho(); if (u) watchMine(); else { S.myUnsub?.(); S.myList = []; } stopLocke(); route(); });
 else route();
