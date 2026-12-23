@@ -1,0 +1,98 @@
+rules_version = '2';
+// Reglas de Locke Lab. Pégalas en Firebase → Firestore Database → Reglas → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function locke(lid) { return get(/databases/$(database)/documents/lockes/$(lid)).data; }
+    function isMember(lid) { return signedIn() && uid() in locke(lid).memberIds; }
+    function canRead(lid) { return locke(lid).public == true || isMember(lid); }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function membersChanged() { return request.resource.data.members.diff(resource.data.members).affectedKeys(); }
+    function okText(s, n) { return s is string && s.size() <= n; }
+
+    function validLocke(d) {
+      return okText(d.name, 40) && d.name.size() > 0
+        && okText(d.game, 60)
+        && d.memberIds is list && d.memberIds.size() <= 16
+        && d.members is map
+        && d.ownerId in d.memberIds;
+    }
+
+    match /lockes/{lid} {
+      allow read: if resource.data.public == true || (signedIn() && uid() in resource.data.memberIds);
+
+      // crear: tú eres el dueño y el único jugador
+      allow create: if signedIn()
+        && request.resource.data.ownerId == uid()
+        && request.resource.data.memberIds == [uid()]
+        && request.resource.data.members.keys().hasOnly([uid()])
+        && validLocke(request.resource.data);
+
+      // el dueño cambia lo que quiera (menos quién es el dueño)
+      allow update: if signedIn() && resource.data.ownerId == uid()
+        && request.resource.data.ownerId == resource.data.ownerId
+        && validLocke(request.resource.data);
+
+      // unirse con un código válido: solo te añades a ti mismo como jugador
+      allow update: if signedIn()
+        && !(uid() in resource.data.memberIds)
+        && changed().hasOnly(['members', 'memberIds', 'joinWith', 'updatedAt'])
+        && membersChanged().hasOnly([uid()])
+        && request.resource.data.members[uid()].role == 'player'
+        && okText(request.resource.data.members[uid()].name, 24)
+        && request.resource.data.memberIds.size() == resource.data.memberIds.size() + 1
+        && request.resource.data.memberIds.hasAll(resource.data.memberIds)
+        && uid() in request.resource.data.memberIds
+        && request.resource.data.memberIds.size() <= 16
+        && get(/databases/$(database)/documents/joinCodes/$(request.resource.data.joinWith)).data.lid == lid;
+
+      // un jugador cambia su propio perfil o se sale
+      allow update: if signedIn() && uid() in resource.data.memberIds && resource.data.ownerId != uid()
+        && changed().hasOnly(['members', 'memberIds', 'updatedAt'])
+        && membersChanged().hasOnly([uid()])
+        && (
+          (request.resource.data.memberIds == resource.data.memberIds
+            && request.resource.data.members[uid()].role == resource.data.members[uid()].role
+            && okText(request.resource.data.members[uid()].name, 24))
+          ||
+          (!(uid() in request.resource.data.memberIds)
+            && !(uid() in request.resource.data.members)
+            && request.resource.data.memberIds.size() == resource.data.memberIds.size() - 1)
+        );
+
+      allow delete: if signedIn() && resource.data.ownerId == uid();
+
+      // código de invitación: solo lo ve el dueño
+      match /private/{doc} {
+        allow read, write: if signedIn() && locke(lid).ownerId == uid();
+      }
+
+      // datos de Showdown de cada Pokémon: solo los ve su dueño
+      match /monsPriv/{id} {
+        allow read, delete: if isMember(lid) && resource.data.owner == uid();
+        allow create, update: if isMember(lid) && request.resource.data.owner == uid() && okText(request.resource.data.text, 1500);
+      }
+
+      // historial: nadie lo puede cambiar ni borrar
+      match /log/{id} {
+        allow read: if canRead(lid);
+        allow create: if isMember(lid) && request.resource.data.at is number;
+      }
+
+      match /{sub}/{id} {
+        allow read: if sub in ['events', 'mons', 'draws', 'spins', 'trades'] && canRead(lid);
+        allow write: if sub in ['events', 'mons', 'draws', 'spins', 'trades'] && isMember(lid);
+      }
+    }
+
+    // códigos de invitación: se pueden comprobar uno a uno, pero no listar
+    match /joinCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && code.matches('^[A-Z0-9]{6}$') && locke(request.resource.data.lid).ownerId == uid();
+      allow delete: if signedIn() && locke(resource.data.lid).ownerId == uid();
+    }
+  }
+}
